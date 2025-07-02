@@ -118,6 +118,7 @@ const ReportListScreen = () => {
                 </View>
                  <View style={{
                   // height:'98%',
+                  // height: hp('67.8%'),
                   height: hp('67.8%'),
                   }}>
                  <FlatList
@@ -197,9 +198,7 @@ const ReportListScreen = () => {
     </View>
   )
 }
-
 export default ReportListScreen
-
 const styles = StyleSheet.create({
     container: {
         // width: '100%',
