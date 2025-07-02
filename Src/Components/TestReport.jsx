@@ -27,7 +27,7 @@ const TestReport = ({Test, Location, Elev, Moist, Dens, Compact, Required, Statu
     overshootLeft={true}
     >
         <View style={{flexDirection:'row'}}>
-            <View style={{borderWidth:1, borderColor:'black',  backgroundColor:'#F2F2F2', padding:10, height:hp('7.5%'), width:wp('13%'), alignItems:'center' }}>
+            <View style={{borderWidth:1, borderColor:'black',  backgroundColor:'#F2F2F2', padding:10, height:hp('7.5%'), width:wp('15%'), alignItems:'center' }}>
                 <Text style={{color:'black', fontSize:hp('1.7%'), fontWeight:'500',}}>
                     {Test}
                 </Text>  
@@ -60,7 +60,7 @@ const TestReport = ({Test, Location, Elev, Moist, Dens, Compact, Required, Statu
                 </Text>  */}
                 
             </View>
-            <View style={{borderWidth:1, borderColor:'black',  backgroundColor:'#F2F2F2', padding:10, height:hp('7.5%'), borderLeftWidth:0, width:wp('20%'), alignItems:'center'}}>
+            <View style={{borderWidth:1, borderColor:'black',  backgroundColor:'#F2F2F2', padding:10, height:hp('7.5%'), borderLeftWidth:0, width:wp('21.5%'), alignItems:'center'}}>
                 <Text style={{color:'black', fontSize:hp('1.7%'), fontWeight:'500',textAlign:'center'}}>
                     {Compact}
                 </Text> 
@@ -69,7 +69,7 @@ const TestReport = ({Test, Location, Elev, Moist, Dens, Compact, Required, Statu
                 </Text>  */}
                 
             </View>
-            <View style={{borderWidth:1, borderColor:'black',  backgroundColor:'#F2F2F2', padding:10, height:hp('7.5%'), borderLeftWidth:0, width:wp('20%'), alignItems:'center'}}>
+            <View style={{borderWidth:1, borderColor:'black',  backgroundColor:'#F2F2F2', padding:10, height:hp('7.5%'), borderLeftWidth:0, width:wp('21.5%'), alignItems:'center'}}>
                 <Text style={{color:'black', fontSize:hp('1.7%'), fontWeight:'500', textAlign:'center'}}>
                     {Required}
                 </Text> 

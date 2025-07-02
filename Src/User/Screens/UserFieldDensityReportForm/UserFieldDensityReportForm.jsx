@@ -33,7 +33,7 @@ const UserFieldDensityReportForm = ({navigation}) => {
                 <InvoiceInput title={'General Location'} placeholder={'2250 Westlake Blvd, Austin, TX 78758'}/>
             </View>
            
-            <View style={{ alignSelf:'center', marginTop:20}}>
+            <View style={{ alignSelf:'center', marginTop:20, marginBottom:10}}>
                 <CustomButton name={'Next'} onPress={() => navigation.navigate('UserReport') }/>
             {/* <Button title={'Save'} onPress={() => setModalVisible(false)}/> */}
                 </View>

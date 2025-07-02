@@ -52,6 +52,10 @@ import Expenses from '../../Screens/Expenses/Expenses';
 import ExpenseDetails from '../../Screens/ExpenseDetails/ExpenseDetails';
 import UserExpenses from '../../User/Screens/UserExpenses/UserExpenses';
 import UserCreateExpense from '../../User/Screens/UserCreateExpense/UserCreateExpense';
+import UserLeaves from '../../User/Screens/UserLeaves/UserLeaves';
+import Leaves from '../../Screens/Leaves/Leaves';
+import LeavesDetails from '../../Screens/LeavesDetails/LeavesDetails';
+import UserAddLeave from '../../User/Screens/UserAddLeave/UserAddLeave';
 
 const Stack = createNativeStackNavigator();
 const StackNavigation = () => {
@@ -109,6 +113,10 @@ const StackNavigation = () => {
             <Stack.Screen name="ExpenseDetails" component={ExpenseDetails} />
             <Stack.Screen name="UserExpenses" component={UserExpenses} />
             <Stack.Screen name="UserCreateExpense" component={UserCreateExpense} />
+            <Stack.Screen name="UserLeaves" component={UserLeaves} />
+            <Stack.Screen name="Leaves" component={Leaves} />
+            <Stack.Screen name="LeavesDetails" component={LeavesDetails} />
+            <Stack.Screen name="UserAddLeave" component={UserAddLeave} />
           </Stack.Navigator>
         </NavigationContainer>
   )

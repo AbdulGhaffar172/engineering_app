@@ -172,7 +172,7 @@ const UserReport = () => {
         </Text>
         <AddButton
           title="AddMore"
-          icon={<AntDesign name="plus" size={hp('1.5%')} color="white" />}
+          icon={<AntDesign name="plus" size={hp('1.2%')} color="white" />}
           onPress={() => {
             setModalVisible(true);
             // your logic here
@@ -225,7 +225,7 @@ const UserReport = () => {
                         Test Result
                     </Text>
 
-                    <AddButton title={'AddMore'} icon={<AntDesign name="plus" size={hp('2%')} color="white" />} onPress={() => {}}/>
+                    <AddButton title={'AddMore'} icon={<AntDesign name="plus" size={hp('1.2%')} color="white" />} onPress={() => {}}/>
                 </View>
             <View style={{borderRadius:20, backgroundColor:'#F2F2F2', paddingHorizontal:20, paddingTop:10}}>
             <InputbgWhite title={'Test'} placeholder={'01'}/>

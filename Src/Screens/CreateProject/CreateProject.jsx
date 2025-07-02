@@ -231,7 +231,7 @@ const CreateProject = ({ navigation }) => {
           placeholder={'Westlake Commercial Complex - Phase II'}
           icon={<Image source={require('../../Asesst/task1.png')} style={{
             // width:20,
-            width:wp('5%'),
+            width:wp('5.3%'),
             //  height:18,
              height:hp('2.2%'),
 
@@ -255,9 +255,9 @@ const CreateProject = ({ navigation }) => {
           placeholder={'Evergreen Property Developers'}
           icon={<Image source={require('../../Asesst/Client.png')} style={{
             // width:20,
-            width:wp('5%'),
+            width:wp('5.3%'),
             //  height:20,
-             height:hp('2.44%'),
+             height:hp('2.48%'),
             }} />}
         />
        <Location  title={'Location'} placeholder={ 
@@ -277,9 +277,9 @@ const CreateProject = ({ navigation }) => {
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Image source={require('../../Asesst/Description.png')} style={{
               // width:14,
-              width:wp('3.6%'),
+              width:wp('3.7%'),
               //  height:20,
-               height:hp('2.5%'),
+               height:hp('2.54%'),
                 marginRight:10}} />
             <Text style={styles.sectionTitle1}>Description</Text>
           </View>

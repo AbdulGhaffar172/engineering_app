@@ -114,7 +114,7 @@ const TaskTimeSheet = () => {
                               }}>
                             
             <Text style={styles.nametext} >
-            George
+            Smart Build Pvt. Ltd.
             </Text>
             <View >
             <Dropdown
@@ -140,20 +140,23 @@ const TaskTimeSheet = () => {
       />
       </View>
             </View>
-            <View style={{flexDirection:'row', alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
             
-            <Text style={styles.nametext}>
-            Project Manager
-                  </Text>
-                  <Text style={styles.datetext}>20-27 April- 2025
-                    </Text>
-                  </View>
                   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',}}>
                   <Text style={styles.timetext}>Total Hours               
                     </Text>
                     <Text style={styles.timetext}>31:45</Text>
                     </View>
-                 
+                 <View style={{flexDirection:'row', alignItems:'center',justifyContent:'space-between',marginTop:20}}>
+            
+            <Text style={styles.datetext}>
+            Approved Leave: 10:00 hrs
+                  </Text>
+                  <View style={{backgroundColor:'#FA8B9F', width:'27%', borderRadius:10, alignItems:'center', justifyContent:'center'}}>
+                                              <Text style={styles.datetext}>
+                                                  PTO: 5 Years
+                                              </Text>
+                                          </View>
+                  </View>
                   
             
         </View>
@@ -296,7 +299,7 @@ const TaskTimeSheet = () => {
     },
     nametext: {
         // fontSize: 12,
-        fontSize: hp('1.5%'),
+        fontSize: hp('1.7%'),
         fontWeight: '500',
         color: 'black',
         fontFamily: 'Manrope',

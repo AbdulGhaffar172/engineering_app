@@ -129,7 +129,7 @@ const AllInvoices = ({ navigation }) => {
                   // width:20,
                   width:wp('5%'),
                   //  height:21,
-                   height:hp('2.55%'),
+                   height:hp('2.5%'),
                     marginRight:10}} />
                 <Text style={styles.label}>From</Text>
                 </View>
@@ -145,7 +145,7 @@ const AllInvoices = ({ navigation }) => {
                   </Text>
                   <Image source={require('../../Asesst/Calender.png')} style={{
                     // width:15.5,
-                    width:wp('3.9%'),
+                    width:wp('4%'),
                     //  height:16,
                      height:hp('2%'),
                       }} />
@@ -169,7 +169,7 @@ const AllInvoices = ({ navigation }) => {
                   // width:20,
                   width:wp('5%'),
                   //  height:21,
-                   height:hp('2.55%'),
+                   height:hp('2.5%'),
                     marginRight:10, }} />
                 <Text style={styles.label}>To</Text>
                 </View>
@@ -182,7 +182,7 @@ const AllInvoices = ({ navigation }) => {
                   </Text>
                   <Image source={require('../../Asesst/Calender.png')} style={{
                     // width:15.5,
-                    width:wp('3.9%'),
+                    width:wp('4%'),
                     //  height:16,
                      height:hp('2%'),
                      }} />

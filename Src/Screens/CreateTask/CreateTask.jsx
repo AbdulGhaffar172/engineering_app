@@ -27,19 +27,19 @@ const CreateTask = ({navigation}) => {
               
                 <InputwTitle  title={'Task Title'} placeholder={'Pipe installation'} icon={<Image source={require('../../Asesst/task1.png')} style={{
                   // width:20,
-                   width:wp('5%'),
+                   width:wp('5.3%'),
                   //  height:18,
                    height:hp('2.2%')
                    }} />} />
             
             <InputwTitle  title={'Task Type'} placeholder={'Installation'} icon={<Image source={require('../../Asesst/task2.png')} style={{
               // width:20,
-              width:wp('5%'),
+              width:wp('5.3%'),
               //  height:19,
-               height:hp('2.4%')
+               height:hp('2.45%')
                }} />} />
             <View style={{flexDirection:'row',justifyContent:'space-between',
-               width:wp('90%')}}>
+               width:wp('95%')}}>
               <View>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
             <MaterialCommunityIcons name="calendar-month-outline" size={20} color="black" style={{}}/>
@@ -93,9 +93,9 @@ const CreateTask = ({navigation}) => {
           <View style={{ flexDirection: 'row', alignItems: 'center' , marginTop: 10 }}>
           <Image source={require('../../Asesst/task4.png')} style={{
             // width:14,
-            width:wp('3.6%'),
+            width:wp('3.7%'),
             //  height:20,
-             height:hp('2.55%')
+             height:hp('2.54%')
              }} />
             <Text style={styles.sectionTitle}>Description</Text>
           </View>
@@ -197,8 +197,8 @@ const styles = StyleSheet.create({
         paddingRight: 5,
         paddingLeft:10,
         borderRadius: 10,
-        width: '100%',
-        width:wp('24%'),
+        // width: '100%',
+        width:wp('27%'),
         height: 48,
     //   marginLeft:10,
         color: 'black',

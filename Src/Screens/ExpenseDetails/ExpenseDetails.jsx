@@ -1,9 +1,12 @@
-import { Image, ScrollView, StyleSheet, Text, View,  } from 'react-native'
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View,  } from 'react-native'
 import React from 'react'
 import LinearGradient from 'react-native-linear-gradient';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen'
 import HeaderwTitle from '../../Components/HeaderwTitle'
+import { useRoute } from '@react-navigation/native';
 const ExpenseDetails = ({navigation}) => {
+   const route = useRoute();
+  const { status } = route.params;
   return (
 
     <View style={{ flex: 1, backgroundColor: '#F2F2F2', padding: 20 , }}>
@@ -103,24 +106,31 @@ const ExpenseDetails = ({navigation}) => {
             </View>
         </View>
 
-      <View style={{marginHorizontal:20, flexDirection:'row',  alignItems:'center' , width: wp('100%')}}>
-       <LinearGradient
-  colors={['#8EC7FC', '#8EC7FC']} // Different shades of blue
-  start={{ x: 0, y: 0 }}
-  end={{ x: 1, y: 0 }}
-  style={styles.statusBadge}
->
-  <Text style={styles.statusText}>Approved</Text>
-</LinearGradient>
-<LinearGradient
-  colors={['#FA8B9F', '#FA8B9F']} // Different shades of blue
-  start={{ x: 0, y: 0 }}
-  end={{ x: 1, y: 0 }}
-  style={styles.statusBadge}
->
-  <Text style={styles.statusText}>Reject</Text>
-</LinearGradient>
-</View>
+      {status === 'Pending' && (
+  <View style={{marginHorizontal:20, flexDirection:'row', alignItems:'center', width: wp('100%')}}>
+    <TouchableOpacity onPress={() => navigation.goBack()}>
+    <LinearGradient
+      colors={['#8EC7FC', '#8EC7FC']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={styles.statusBadge}
+    >
+      <Text style={styles.statusText}>Approved</Text>
+    </LinearGradient>
+    </TouchableOpacity>
+    <TouchableOpacity onPress={() => navigation.goBack()}>
+    <LinearGradient
+      colors={['#FA8B9F', '#FA8B9F']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={styles.statusBadge}
+    >
+      <Text style={styles.statusText}>Reject</Text>
+    </LinearGradient>
+    </TouchableOpacity>
+  </View>
+)}
+
         </ScrollView>
     </View>
   )

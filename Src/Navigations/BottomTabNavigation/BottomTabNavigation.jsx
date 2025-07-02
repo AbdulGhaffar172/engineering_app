@@ -81,9 +81,9 @@ const isHomeActive = currentRoute === 'Home';
         />
         <CustomTabBarButton
         //  width={16}
-         width={wp('4.15%')}
+         width={wp('4.3%')}
           // height={20}
-          height={hp('2.5%')}
+          height={hp('2.6%')}
           marginLeft={0}
           marginRight={30}
           iconName={{ active: require('../../Asesst/Tasks1.png'), inactive: require('../../Asesst/Tasks2.png') }}
@@ -101,7 +101,7 @@ const isHomeActive = currentRoute === 'Home';
         >
           <Image source={isHomeActive ? require('../../Asesst/Home1.png') : require('../../Asesst/Home2.png')} style={{
             // width:40 ,
-                        width:wp('10%'),
+                        width:wp('10.8%'),
                        //  height:40,
                         height:hp('5%'),
             }} />
@@ -122,9 +122,9 @@ const isHomeActive = currentRoute === 'Home';
         />
         <CustomTabBarButton
           //  width={17}
-           width={wp('4.3%')}
+           width={wp('4.65%')}
           // height={20}
-          height={hp('2.49%')}
+          height={hp('2.6%')}
           marginLeft={0}
           marginRight={0}
           iconName={{ active: require('../../Asesst/Report1.png'), inactive: require('../../Asesst/Report2.png') }}

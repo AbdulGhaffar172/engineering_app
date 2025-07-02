@@ -5,7 +5,7 @@ import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
 import Ionicons from 'react-native-vector-icons/Ionicons'; 
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
 
-const TodoListComponent = ({title, subtitle, thirdtitle, chatboxtitle, containerColor }) => {
+const TodoListComponent = ({title, subtitle, thirdtitle, chatboxtitle, containerColor , onPress}) => {
   const [checked, setChecked] = useState(false);
 
   const toggleCheckbox = () => {
@@ -37,7 +37,7 @@ const TodoListComponent = ({title, subtitle, thirdtitle, chatboxtitle, container
             <View style={styles.row}>
             <Text style={styles.text4}>{thirdtitle}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 30 }}>
-                              <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center'}} onPress={() => {}}>
+                              <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center'}} onPress={onPress}>
               <Ionicons name="chatbox-ellipses-outline" size={12} color="black" />
             
             </TouchableOpacity>

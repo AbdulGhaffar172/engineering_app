@@ -83,8 +83,11 @@ const ResourceTimeSheet = () => {
             <View style={styles.maincontainer}>
 
                 <View style={styles.container}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 }}>
-                        <View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
+                        <View style={{paddingLeft:15}}>
+                            <Text style={styles.title}>
+                                Smart Build Pvt. Ltd.
+                            </Text>
                         </View>
                         <Dropdown
                             style={styles.dropdown}
@@ -109,14 +112,24 @@ const ResourceTimeSheet = () => {
                         />
                     </View>
 
-                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', 
                      //  width: '90%',
-                                             width: wp('72%'),
+                                            //  width: wp('72%'),
 
-                         paddingHorizontal: 25 }}>
+                         paddingHorizontal: 15 }}>
                         <Text style={styles.timetext}>Total Hours
                         </Text>
                         <Text style={styles.timetext}>31:45</Text>
+                    </View>
+                    <View style={{flexDirection:'row', alignItems:'center', justifyContent:'space-between', paddingHorizontal:15, marginTop:20}}>
+                        <Text style={styles.approvedtime}>
+                            Approved Leave: 10:00 Hours
+                        </Text>
+                        <View style={{backgroundColor:'#FA8B9F', width:'27%', borderRadius:10, alignItems:'center', justifyContent:'center'}}>
+                            <Text style={styles.approvedtime}>
+                                PTO: 5 Years
+                            </Text>
+                        </View>
                     </View>
                 </View>
 
@@ -179,7 +192,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#F8F3FF',
         borderRadius: 20,
         marginBottom: 10,
-        paddingVertical: 25,
+        paddingVertical: 15,
         elevation: 1,
     },
     datetext: {
@@ -275,7 +288,23 @@ height: hp('2.7%'),
   alignItems:'center',
   justifyContent:'center',
   // borderRadius:5
- }
+ },
+ title:{
+  // fontSize:12,
+  fontSize:hp('1.7%'),
+  fontWeight:'500',
+  color:'black',
+  // marginLeft: 5,
+  fontFamily: 'Manrope',
+ },
+ approvedtime:{
+  // fontSize:12,
+  fontSize:hp('1.3%'),
+  fontWeight:'500',
+  color:'black',
+  // marginLeft: 5,
+  fontFamily: 'Manrope',
+ },
 });
 
 export default ResourceTimeSheet;

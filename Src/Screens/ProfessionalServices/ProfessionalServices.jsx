@@ -51,7 +51,7 @@ const ProfessionalServices = () => {
     >
       <AddButton
         title="Add More"
-        icon={<AntDesign name="plus" size={15} color="white" />}
+        icon={<AntDesign name="plus" size={10} color="white" />}
         onPress={handleAddEntry}
       />
       <ScrollView
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   icon: {
     // width: 20,
-    width: wp('5.2%'),
+    width: wp('5.3%'),
     // height: 20,
     height: hp('2.5%'),
   },

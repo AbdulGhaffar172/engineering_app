@@ -189,7 +189,7 @@ const OverView = ({navigation}) => {
         <View style={styles.infoRow}>
           <Image
             source={require('../../Asesst/Client.png')}
-            style={{width: wp('3.1%'), height: hp('1.5%'), marginRight: 5}}
+            style={{width: wp('3.15%'), height: hp('1.5%'), marginRight: 5}}
           />
           <Text style={styles.infoLabel}>Client Name:</Text>
           <Text style={styles.infoValue}>John</Text>
@@ -358,7 +358,7 @@ const OverView = ({navigation}) => {
                 alignItems: 'center',
                 marginVertical: 4,
               }}
-              onPress={() => setModalVisible(false)}>
+              onPress={() => {setModalVisible(false) , pickDocument()}}>
               <Antdesign name="edit" size={15} color="black" />
               <Text style={styles.modalText}>Edit</Text>
             </TouchableOpacity>
@@ -568,7 +568,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: 'black',
     // width: '55%',
-    width: hp('19.7%'),
+    width: hp('18.7%'),
     marginLeft: 15,
     fontFamily: 'Manrope',
   },

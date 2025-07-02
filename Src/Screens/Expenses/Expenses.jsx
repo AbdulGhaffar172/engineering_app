@@ -8,11 +8,12 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import ExpensesComponent from '../../Components/ExpensesComponent';
 const Expenses = ({navigation}) => {
     const [time, setTime] = useState('All');
-     const local_data = [
-    { id: 1, lable: 'All' },
-    { id: 2, lable: 'Approved' },
-    { id: 3, lable: 'Pending' },
-  ];
+   const local_data = [
+  { id: 1, label: 'All', value: 'All' },
+  { id: 2, label: 'Approved', value: 'Approved' },
+  { id: 3, label: 'Pending', value: 'Pending' },
+];
+
   const Expense = [
     {   
         id: '1',
@@ -87,6 +88,10 @@ const Expenses = ({navigation}) => {
       badgeColor:['#FA8B9F', '#FA8B9F']
   }
 ]
+const filteredExpenses = time === 'All'
+  ? Expense
+  : Expense.filter(item => item.status === time);
+
   return (
     <View style={{flex:1, padding:20}}>
       <HeaderwTitle  title="Expenses" />
@@ -116,14 +121,14 @@ const Expenses = ({navigation}) => {
                                 value={time}
                                 data={local_data}
                                 valueField="value"
-                                labelField="lable"
+                                labelField="label"
                                 placeholder="All"
                                 onChange={(e) => setTime(e.value)}
                               />
                 </View>
                 <View style={{marginTop:10, paddingHorizontal:20, height: hp('55%')}}>
                <FlatList
-                data={Expense}
+                data={filteredExpenses}
                 keyExtractor={(item) => item.id}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
@@ -134,7 +139,10 @@ const Expenses = ({navigation}) => {
                     status={item.status}
                     containerColor={item.containerColor}
                     badgeColor={item.badgeColor}
-                    onPress={()=> navigation.navigate('ExpenseDetails')}
+                    onPress={() => navigation.navigate('ExpenseDetails', {
+  status: item.status,
+})}
+
                   />
                 )}
               />

@@ -22,7 +22,7 @@ const UserGeneralSetting = () => {
       <View style={styles.settingItem}>
         <Image source={require('../../../Asesst/Notification.png')} style={{
          // width:16,
-                  width: wp('4%') ,
+                  width: wp('4.3%') ,
                   //  height:19.2,
                    height:hp('2.4%'),
             marginRight:15}} />
@@ -49,9 +49,9 @@ const UserGeneralSetting = () => {
       <TouchableOpacity style={styles.settingItem} onPress={() => setShowDateTimeModal(true)}>
         <Image source={require('../../../Asesst/TimeFormat.png')} style={{
            // width:20,
-                   width: wp('5.2%'),
+                   width: wp('5.3%'),
                    //  height:20,
-                    height: hp('2.5%'),
+                    height: hp('2.54%'),
            marginRight:12}} />
         <Text style={styles.label}>Time Format</Text>
       </TouchableOpacity>
@@ -60,7 +60,7 @@ const UserGeneralSetting = () => {
       onPress={() => setShowDateTimeModal(true)}>
         <Image source={require('../../../Asesst/DateFormat.png')} style={{
           // width:19.6, 
-                    width: ('6.2%'),
+                    width: ('6.4%'),
                   // height:17,
                   height: hp('2.1%'),
            marginRight:13}} />
@@ -71,7 +71,7 @@ const UserGeneralSetting = () => {
       onPress={() => setShowDeleteModal(true)}>
         <Image source={require('../../../Asesst/Delete.png')} style={{
          // width:16.45, 
-                  width: wp('4.2%'),
+                  width: wp('4.27%'),
                   // height:19.05,
                   height:hp('2.4%'),
            marginRight:17}} />
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   },
   icon: {
      // width: 20,
-    width: wp('5.2%'),
+    width: wp('5.23%'),
     // height:20,
     height:hp('2.5%'),
     color: 'black',

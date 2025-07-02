@@ -20,9 +20,9 @@ const AddNewResource = ({navigation}) => {
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Image source={require('../../Asesst/Description.png')} style={{
                           // width:14,
-                          width:wp('3.6%'),
+                          width:wp('3.7%'),
                           //  height:20,
-                           height:hp('2.5%'),
+                           height:hp('2.54%'),
                             marginRight:10}} />
                         <Text style={styles.sectionTitle1}>Description</Text>
                       </View>
@@ -74,14 +74,14 @@ const styles = StyleSheet.create({
     image:{
         // width:20,
         // height:20,
-        width: wp ('5.2%'),
-        height: hp ('2.55%'),
+        width: wp ('5.5%'),
+        height: hp ('2.6%'),
     },
     img1:{
         // width:20,
         // height:15,
-        width: wp ('5.2%'),
-        height: hp ('1.9%'),
+        width: wp ('5.5%'),
+        height: hp ('1.95%'),
     },
     img2:{
         // width:15,

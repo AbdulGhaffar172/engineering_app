@@ -351,7 +351,9 @@ const styles = StyleSheet.create({
     // alignItems: 'flex-start'
   },
   companyInfo: {
-    flex: 1
+    // flex: 1,
+    // width:'42%',
+    width: wp('33%'),
   },
     row1: {
     flexDirection: 'row',

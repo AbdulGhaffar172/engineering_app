@@ -45,7 +45,7 @@ const UserProjectOverView = ({navigation}) => {
           {/* <Antdesign name="user" size={15} color="black" /> */}
           <Image source={require('../../../Asesst/Client.png')} style={{
            // width: 12, 
-                       width: wp('3.1%'),
+                       width: wp('3.15%'),
                        // height: 12,
                        height: hp('1.5%'),
               marginRight: 5}}/>

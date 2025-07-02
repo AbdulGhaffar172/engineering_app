@@ -85,7 +85,7 @@ const ViewAllTaskScreen = ({navigation}) => {
                All Tasks
             </Text>
             <View>
-                <AddButton title={'Add New'} icon={<AntDesign name="plus" size={15} color="white" />} 
+                <AddButton title={'Add New'} icon={<AntDesign name="plus" size={11} color="white" />} 
                 onPress={() => navigation.navigate('CreateTask')}/>
             </View>
         </View>

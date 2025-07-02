@@ -6,69 +6,42 @@ import {
   TextInput,
   Modal,
   TouchableOpacity,
+  ScrollView,
+  Alert,
+  FlatList,
 } from 'react-native';
 import React, {useState} from 'react';
 import HeaderwTitle from '../../../Components/HeaderwTitle';
 import InputwTitle from '../../../Components/InputwTitle';
-import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
 import CustomButton from '../../../Components/CustomButton';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
+import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
 const UserCreateExpense = ({navigation}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [showToPicker, setShowToPicker] = useState(false);
   const [toDate, setToDate] = useState(new Date());
   const [attachments, setAttachments] = useState([]);
+  
+ const handleDocumentPick = async () => {
+  try {
+    const result = await pick({
+      type: [types.allFiles], // You can filter to types.pdf or types.images
+      allowMultiSelection: true, // Optional
+    });
 
-  const pickDocument = async () => {
-    try {
-      const [file] = await pick({
-        allowMultiSelection: false,
-        type: [types.allFiles],
-      });
-
-      if (!file || !file.uri) {
-        Alert.alert('Error', 'No file selected');
-        return;
-      }
-
-      // Extract a valid file name from various fallback sources
-      const fileName =
-        (file.name && file.name.trim()) ||
-        (file.fileName && file.fileName.trim()) ||
-        file.uri.split('/').pop() ||
-        'Document';
-
-      const [localCopy] = await keepLocalCopy({
-        files: [{uri: file.uri, fileName: fileName}],
-        destination: 'cachesDirectory',
-      });
-
-      const newAttachment = {
-        uri: localCopy.uri,
-        name: fileName, // <-- this will now be reliably populated
-        date: `Added ${new Date().toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        })}`,
-        icon: require('../../Asesst/pdf.png'),
-      };
-
-      setAttachments(prev => [...prev, newAttachment]);
-    } catch (err) {
-      if (err.name === 'USER_CANCELED') return;
-      console.error('Picker error:', err);
-      Alert.alert('Error', 'Failed to pick document');
+    if (result && result.length > 0) {
+      setAttachments(prev => [...prev, ...result]);
     }
-  };
+  } catch (err) {
+    console.warn('Document pick error:', err);
+  }
+};
+const removeAttachment = index => {
+  setAttachments(prev => prev.filter((_, i) => i !== index));
+};
 
-  const removeAttachment = indexToRemove => {
-    setAttachments(prev => prev.filter((_, index) => index !== indexToRemove));
-  };
+
   return (
     <View style={{flex: 1, padding: 20}}>
       <HeaderwTitle title="Create New Expense" />
@@ -139,7 +112,7 @@ const UserCreateExpense = ({navigation}) => {
                 source={require('../../../Asesst/Calender.png')}
                 style={{
                   // width:20,
-                  width: wp('5%'),
+                  width: wp('5.1%'),
                   //  height:21,
                   height: hp('2.55%'),
                   marginRight: 10,
@@ -157,7 +130,7 @@ const UserCreateExpense = ({navigation}) => {
                 source={require('../../../Asesst/Calender.png')}
                 style={{
                   // width:15.5,
-                  width: wp('3.9%'),
+                  width: wp('4%'),
                   //  height:16,
                   height: hp('2%'),
                 }}
@@ -192,7 +165,7 @@ const UserCreateExpense = ({navigation}) => {
               source={require('../../../Asesst/Cost.png')}
               style={{
                 // width: 18,
-                width: wp('5.7%'),
+                width: wp('5.95%'),
                 // height: 20,
                 height: hp('2.8%'),
                 marginRight: 15,
@@ -207,9 +180,9 @@ const UserCreateExpense = ({navigation}) => {
               source={require('../../../Asesst/Description.png')}
               style={{
                 // width:14,
-                width: wp('3.6%'),
+                width: wp('3.7%'),
                 //  height:20,
-                height: hp('2.5%'),
+                height: hp('2.54%'),
                 marginRight: 10,
               }}
             />
@@ -298,7 +271,7 @@ const UserCreateExpense = ({navigation}) => {
               </View>
             </View>
             <View style={styles.uploadBox}>
-              <TouchableOpacity onPress={pickDocument}>
+              <TouchableOpacity onPress={handleDocumentPick}>
                 <Image
                   source={require('../../../Asesst/Upload.png')}
                   style={styles.uploadIcon}
@@ -334,9 +307,10 @@ const UserCreateExpense = ({navigation}) => {
               style={styles.closeButton}
               onPress={() => {
                 setModalVisible(false);
+                navigation.goBack()
               }}>
-              <Text style={styles.closeButtonText}>Next</Text>
-              <AntDesign name="arrowright" size={20} color="white" />
+              <Text style={styles.closeButtonText}>Submit</Text>
+              {/* <AntDesign name="arrowright" size={20} color="white" /> */}
             </TouchableOpacity>
           </View>
         </View>
@@ -349,7 +323,7 @@ export default UserCreateExpense;
 
 const styles = StyleSheet.create({
   sectionTitle1: {
-    fontSize: wp('1.75%'),
+    fontSize: hp('1.75%'),
     fontWeight: '500',
     // marginLeft: 5,
     marginVertical: 10,

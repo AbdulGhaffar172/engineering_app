@@ -3,7 +3,7 @@ import React from 'react'
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
 const AddButton = ({title, icon, onPress}) => {
   return (
-    <TouchableOpacity style={{felx:1, alignSelf:'flex-end', justifyContent:'center', alignItems:'center', flexDirection:'row'}}
+    <TouchableOpacity style={{felx:1, alignSelf:'flex-end',  alignItems:'center', flexDirection:'row', justifyContent:'space-between'}}
     onPress={onPress}>
       <View style={styles.addbuttoncontainer}>
         {icon}
@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
         color:'white',
         // marginLeft:5,
         fontFamily: 'Manrope',
+        marginLeft:3
     }
 
 })

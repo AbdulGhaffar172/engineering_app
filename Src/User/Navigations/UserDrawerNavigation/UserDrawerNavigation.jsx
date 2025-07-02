@@ -44,7 +44,7 @@ const CustomDrawerContent = (props) => {
         <TouchableOpacity style={styles.item} onPress={() => navigation.navigate('UserProjectReports')}>
           <Image source={require('../../../Asesst/ProjectReports.png')} style={{
             // width: 18, 
-            width:wp('4.6%'),
+            width:wp('4.75%'),
             // height: 20,
             height:hp('2.5%'),
              marginRight: 15,}}/>
@@ -54,10 +54,10 @@ const CustomDrawerContent = (props) => {
         <TouchableOpacity style={styles.item} onPress={() => navigation.navigate('UserTimeSheet')}>
           <Image source={require('../../../Asesst/TimeSheet.png')} style={{
             // width: 20, 
-            width:wp('5%'),
+            width:wp('5.5%'),
             
             // height: 20,
-            height:hp('2.5%'),
+            height:hp('2.65%'),
              marginRight: 15,}}/>
           <Text style={styles.itemLabel}>Time Sheet</Text>
         </TouchableOpacity>
@@ -69,22 +69,22 @@ const CustomDrawerContent = (props) => {
         <TouchableOpacity style={styles.item} onPress={() => navigation.navigate('UserExpenses')}>
           <Image source={require('../../../Asesst/Expense.png')} style={{
             // width: 18, 
-            width:wp('4.6%'),
+            width:wp('5%'),
             // height: 20,
             height:hp('2.5%'),
              marginRight: 15,}}/>
           <Text style={styles.itemLabel}>Expenses</Text>
         </TouchableOpacity>
         <View style={styles.line}></View>
-        <TouchableOpacity style={styles.item} onPress={() => navigation.navigate('UserTimeSheet')}>
-          <Image source={require('../../../Asesst/TimeSheet.png')} style={{
+        <TouchableOpacity style={styles.item} onPress={() => navigation.navigate('UserLeaves')}>
+          <Image source={require('../../../Asesst/leave.png')} style={{
             // width: 20, 
-            width:wp('5%'),
+            width:wp('5.5%'),
             
             // height: 20,
             height:hp('2.5%'),
              marginRight: 15,}}/>
-          <Text style={styles.itemLabel}>Time Sheet</Text>
+          <Text style={styles.itemLabel}>Leave Management</Text>
         </TouchableOpacity>
         </View>
       </View>
@@ -112,9 +112,9 @@ const CustomDrawerContent = (props) => {
         <TouchableOpacity style={styles.item} onPress={() => navigation.navigate('UserPrivacyPolicy')}>
           <Image source={require('../../../Asesst/Privacy.png')} style={{
             // width:16,
-            width:wp('4.1%'),
+            width:wp('4.255%'),
             //  height:20,
-             height:hp('2.5%'),
+             height:hp('2.6%'),
               marginRight: 15}}/>
           <Text style={styles.itemLabel}>Privacy Policy</Text>
         </TouchableOpacity>
@@ -225,16 +225,16 @@ const styles = StyleSheet.create({
   },
   icon: {
        // width: 20,
-    width: wp('5.2%'),
+    width: wp('5.5%'),
     // height: 20,
-    height:hp('2.5%'),
+    height:hp('2.6%'),
     marginRight: 15,
   },
    icon1: {
        // width: 20,
-    width: wp('5.2%'),
+    width: wp('5.5%'),
     // height: 20,
-    height:hp('2.52%'),
+    height:hp('2.63%'),
     marginRight: 15,
   },
   itemLabel: {
