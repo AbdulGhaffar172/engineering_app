@@ -56,6 +56,7 @@ import UserLeaves from '../../User/Screens/UserLeaves/UserLeaves';
 import Leaves from '../../Screens/Leaves/Leaves';
 import LeavesDetails from '../../Screens/LeavesDetails/LeavesDetails';
 import UserAddLeave from '../../User/Screens/UserAddLeave/UserAddLeave';
+import UserTasks from '../../User/Screens/UserTasks/UserTasks';
 
 const Stack = createNativeStackNavigator();
 const StackNavigation = () => {
@@ -117,6 +118,7 @@ const StackNavigation = () => {
             <Stack.Screen name="Leaves" component={Leaves} />
             <Stack.Screen name="LeavesDetails" component={LeavesDetails} />
             <Stack.Screen name="UserAddLeave" component={UserAddLeave} />
+            <Stack.Screen name="UserTasks" component={UserTasks} />
           </Stack.Navigator>
         </NavigationContainer>
   )
