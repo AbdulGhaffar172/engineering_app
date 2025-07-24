@@ -11,19 +11,19 @@ import Feather from 'react-native-vector-icons/Feather';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import Button from '../../../Components/Button';
 const data = [
-    { id: 1,
-        Test: 'Test',
-        Location: 'Location',
-        Elev: 'Elev', 
-        Moist:`Moist \n (%)`,
-        Dens: `Dry Dens \n (PCF)`,
-        Compact: `Compact \n (%)`,
-        Required: `Required \n (%)`,
-        Status: 'Status' },
+  { id: 1,
+        Test: '1',
+        Location: 'Retention Pond Area',
+        Elev: '( )', 
+        Moist:'11.5',
+        Dens: '115.0',
+        Compact: '0.0',
+        Required: '95.4',
+        Status: 'Fail' },
     { id: 2,
         Test: '1',
-        Location: 'RetentionPondArea',
-        Elev: '', 
+        Location: 'Retention Pond Area',
+        Elev: '( )', 
         Moist:'11.5',
         Dens: '115.0',
         Compact: '0.0',
@@ -31,13 +31,15 @@ const data = [
         Status: 'Fail' },
           { id: 3,
             Test: '2',
-        Location: 'RetentionPondArea',
-        Elev: 'Elev', 
+        Location: 'N Hart Boulevard, Orlando, FL 32818',
+        Elev: '( )', 
         Moist:'11.5',
         Dens: '115.0',
         Compact: '0.0',
         Required: '95.4',
         Status: 'Pass' },
+        
+        
     
 ]
 const UserReport = ({navigation}) => {
@@ -45,7 +47,7 @@ const UserReport = ({navigation}) => {
     const [isModalVisible1, setModalVisible1] = useState(false);
   return (
     <View style={{flex:1}}>
-    <ScrollView style={{flex:1, padding:20}} nestedScrollEnabled={true}>
+    <ScrollView style={{flex:1, padding:20}} nestedScrollEnabled={true} contentContainerStyle={{ flexGrow: 1 }}>
         <HeaderwTitle title="Report" />
         <View style={{ marginTop:20, backgroundColor:'white', borderRadius:20, padding:20}}>
             <View style={{ backgroundColor:'#F2F2F2', borderRadius:20, padding:20}}>
@@ -172,7 +174,7 @@ const UserReport = ({navigation}) => {
                 <Text style={styles.heading}>Retention Pond Area</Text>
             </View>
         </View>
-        <View style={{marginTop:20, backgroundColor:'white', borderRadius:20, padding:20}}>
+        <View style={{flex:1, marginTop:20, backgroundColor:'white', borderRadius:20, paddingHorizontal:20, paddingTop:10, height:hp('36%') }} >
            <ScrollView
       style={{ height: hp('29%') }}
       horizontal={true}
@@ -193,36 +195,29 @@ const UserReport = ({navigation}) => {
         />
       </View>
 
-      <View style={{  }}>
-        <FlatList
-          data={data}
-          renderItem={({ item }) => (
-            <TestReport
-              id={item.id}
-              data={item}
-              Test={item.Test}
-              Location={item.Location}
-              Elev={item.Elev}
-              Moist={item.Moist}
-              Dens={item.Dens}
-              Compact={item.Compact}
-              Required={item.Required}
-              Status={item.Status}
-            //   onPress={() => {
-            //     setModalVisible(true);
-            //   }}
-               />
-          )}
-          keyExtractor={(item) => item.id}
-        //   horizontal
-          showsHorizontalScrollIndicator={false}
+    <View style={{ flex: 1, marginBottom: 20 }}>
+  <FlatList
+    data={data}
+ 
+    renderItem={({ item, index }) => (
+      <TestReport
+        index={index}
+        Test={item.Test}
+        Location={item.Location}
+        Elev={item.Elev}
+        Moist={item.Moist}
+        Dens={item.Dens}
+      />
+    )}
+    keyExtractor={(item) => item.id.toString()}
+    
+  />
+</View>
 
-        />
-      </View>
       </View>
     </ScrollView>
         </View>
-      <View style={{marginTop:10, borderRadius:20, padding:20}}>
+      <View style={{ borderRadius:20, padding:20}}>
         <View style={{flexDirection:'row', justifyContent:'space-between'}}>
             <Text style={styles.Topic1}>
                 Respectfully Submitted:

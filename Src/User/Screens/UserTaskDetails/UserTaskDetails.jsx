@@ -207,7 +207,7 @@ const UserTaskDetails = ({navigation}) => {
                 <Entypo name="cross" size={14} color="black" />
               </TouchableOpacity>
             </View>
-            <StartButton title={'Start Now'} onPress={() => { setTaskModalVisible(false); navigation.navigate('UserFieldDensityReportForm')}} />
+            <StartButton title={'Start Now'} onPress={() => { setTaskModalVisible(false); navigation.navigate('UserReport')}} />
             <StartButton title={'Add Manual Time'} onPress={() => { setTaskModalVisible(false); setShowDateTimeModal(true); }} />
           </Pressable>
         </Pressable>
@@ -264,10 +264,10 @@ const UserTaskDetails = ({navigation}) => {
             </View>
 
             <View style={styles.modalButtons}>
-              <Pressable style={styles.cancelButton} onPress={() => setShowDateTimeModal(false)}>
+              <Pressable style={styles.cancelButton} onPress={() => {setShowDateTimeModal(false); navigation.navigate('UserReport');}}>
                 <Text style={styles.buttonText}>Cancel</Text>
               </Pressable>
-              <Pressable style={styles.saveButton} onPress={() => setShowDateTimeModal(false)}>
+              <Pressable style={styles.saveButton} onPress={() => {setShowDateTimeModal(false); navigation.navigate('UserReport');}}>
                 <Text style={styles.buttonText}>Save</Text>
               </Pressable>
             </View>
