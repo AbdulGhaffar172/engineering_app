@@ -28,6 +28,18 @@ import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import CompanyDropDown from '../../Components/CompanyDropDown';
 const { width } = Dimensions.get('window');
 
+  companies = [
+      { label: 'Deatrick Engineering Association', value: 'Deatrick Engineering Association' },
+      { label: 'Amazon', value: 'Amazon' },
+      { label: 'Microsoft', value: 'Microsoft' },
+     
+    ];
+    client = [
+      { label: 'John', value: 'John' },
+      { label: 'Roger', value: 'Roger' },
+      { label: 'Ghaffar', value: 'Ghaffar' },
+     
+    ];
 
  const recentlyViewed = [
   {
@@ -237,20 +249,35 @@ const CreateProject = ({ navigation }) => {
 
             }} />}
         />
-        <CompanyDropDown/>
-                {/* <InputwTitle
-          title={'Company'}
-          placeholder={'Deatrick Engineering Association'}
-          icon={<Image source={require('../../Asesst/company.png')} style={{
-            // width:20,
-            width:wp('5%'),
-            //  height:18,
-             height:hp('2.8%'),
-
-            }} />}
-        /> */}
+        <CompanyDropDown placeholder={'Select Company'} title={'Company'} company={companies} icon={ <Image
+                  source={require('../../Asesst/company.png')}
+                  style={styles.icon}
+                />}/>
+             
         <Text style={styles.sectionTitle}>Client's Info</Text>
-        <InputwTitle
+        <View>
+           <TouchableOpacity style={{ backgroundColor:'#F1F8FF', 
+                      // width:'20%' ,
+                      width:wp('15%'),
+                      // height:20,
+                      height: hp('2.5%'),
+                       justifyContent:'center', alignItems:'center', borderRadius:10,
+                        alignSelf:'flex-end',
+                        position:'absolute',
+                        top:9,
+                        }} onPress={()=>{navigation.navigate('CreateClient')}}>
+                          <Text style={{color:'#90C9FC', fontSize: hp('1.25%'),fontWeight:'500', fontFamily: 'Manrope',
+                          }}>Add New</Text></TouchableOpacity>
+        </View>
+         <CompanyDropDown placeholder={'Select Client'} title={'Client Name'} company={client} icon={ <Image
+                  source={require('../../Asesst/Client.png')}
+                  style={{
+                     width:wp('5.3%'),
+            //  height:20,
+             height:hp('2.48%'),
+                  }}
+                />}/>
+        {/* <InputwTitle
           title={"Client's Name"}
           placeholder={'Evergreen Property Developers'}
           icon={<Image source={require('../../Asesst/Client.png')} style={{
@@ -259,7 +286,7 @@ const CreateProject = ({ navigation }) => {
             //  height:20,
              height:hp('2.48%'),
             }} />}
-        />
+        /> */}
        <Location  title={'Location'} placeholder={ 
         selectedAddress
         ? selectedAddress
@@ -871,4 +898,8 @@ attachmentName: {
   color: '#333',
   marginRight: 5,
 },
+icon: {
+    width: wp('4%'),
+    height: hp('2.2%'),
+  },
 });

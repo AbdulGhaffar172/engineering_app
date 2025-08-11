@@ -10,9 +10,49 @@ import CustomButton from '../../Components/CustomButton';
 import InputwTitle from '../../Components/InputwTitle';
 import LinearGradient from 'react-native-linear-gradient';
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
-
+import InputWithDropdown from '../../Components/InputWithDropdown';
+import { Calendar } from 'react-native-calendars';
 const CreateTask = ({navigation}) => {
   const [modalVisible, setModalVisible] = useState(false);
+   const [selectedDate, setSelectedDate] = useState('');
+  const [calendarVisible, setCalendarVisible] = useState(false);
+
+   const handleDayPress = day => {
+    setSelectedDate(day.dateString); // Format: YYYY-MM-DD
+    setCalendarVisible(false);
+  };
+
+
+  TaskType =[
+    { label: 'Installation', value: 'Installation' },
+    { label: 'Repair', value: 'Repair' },
+    { label: 'Inspection', value: 'Inspection' },
+    { label: 'Maintenance', value: 'Maintenance' },
+  ]
+  Manager =[
+    { label: 'John', value: 'John' },
+    { label: 'Roger', value: 'Roger' },
+    { label: 'Ghaffar', value: 'Ghaffar' },
+  ]
+  Resource =[
+    { label: 'John', value: 'John' },
+    { label: 'Roger', value: 'Roger' },
+    { label: 'Ghaffar', value: 'Ghaffar' },
+  ]
+  Project =[
+    { label: 'Wellfare System', value: 'Wellfare System' },
+    { label: 'Engineering App', value: 'Engineering App' },
+  ]
+
+  const Tasks = async () =>{
+    try {
+      const formData = new FormData();
+      formData.append('project_resource_id', )
+      
+    } catch (error) {
+      
+    }
+  }
   return (
     <View style={{flex:1, padding:20, alignItems:'center' }}>
         <View style={{
@@ -21,6 +61,7 @@ const CreateTask = ({navigation}) => {
         }}>
          <HeaderwTitle title={'Create New Task'} />
          </View>
+         <ScrollView>
          <View style={styles.container}>
           
             
@@ -31,13 +72,24 @@ const CreateTask = ({navigation}) => {
                   //  height:18,
                    height:hp('2.2%')
                    }} />} />
-            
-            <InputwTitle  title={'Task Type'} placeholder={'Installation'} icon={<Image source={require('../../Asesst/task2.png')} style={{
+            <InputWithDropdown title={'Task Type'} placeholder={'Select Task Type'} icon={<Image source={require('../../Asesst/task2.png')} style={{
               // width:20,
               width:wp('5.3%'),
               //  height:19,
                height:hp('2.45%')
-               }} />} />
+               }}/>} item={TaskType}/>
+              <InputWithDropdown title={'Task Manager'} placeholder={'Select Manager'} icon={<Image source={require('../../Asesst/Manager.png')} style={{
+              // width:20,
+              width:wp('5.3%'),
+              //  height:19,
+               height:hp('2.55%')
+               }}/>} item={Manager}/>
+             <InputWithDropdown title={'Project Name'} placeholder={'Select Project'} icon={<Image source={require('../../Asesst/Project3.png')} style={{
+              // width:20,
+              width:wp('5.3%'),
+              //  height:19,
+               height:hp('2.98%')
+               }}/>} item={Project}/>
             <View style={{flexDirection:'row',justifyContent:'space-between',
                width:wp('95%')}}>
               <View>
@@ -45,49 +97,42 @@ const CreateTask = ({navigation}) => {
             <MaterialCommunityIcons name="calendar-month-outline" size={20} color="black" style={{}}/>
             <Text style={styles.sectionTitle}>Task Date</Text>
           </View>
-          <View style={[ styles.textInput,{flexDirection:'row', alignItems:'center',justifyContent:'space-between',
-            //  width:'60%',
-             width:wp('35%')
-             }]}>
-             <MaterialCommunityIcons name="calendar-month-outline" size={20} color="black" style={{}}/>
-          <TextInput
-            placeholder="02/02/2025"
-            placeholderTextColor={'#00000080'}
-            style={styles.textInput}
-          
+         <View
+        style={[
+          styles.textInput,
+          {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            width: wp('60%'),
+          },
+        ]}
+      >
+        <TouchableOpacity onPress={() => setCalendarVisible(true)}>
+          <MaterialCommunityIcons
+            name="calendar-month-outline"
+            size={24}
+            color="black"
           />
-          </View>
-          </View>
-          <View style={{
-            // marginRight:60,
-            marginRight: wp('22.5%'),
-            marginLeft:wp('1%')
+        </TouchableOpacity>
 
-          }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
-            <MaterialCommunityIcons name="clock-outline" size={20} color="black" style={{}}/>
-            <Text style={styles.sectionTitle}>Task Time </Text>
-          </View>
-          <View style={[ styles.textInput,{flexDirection:'row', alignItems:'center',
-            // width:'60%',
-             width:wp('25%')}]}>
-             <MaterialCommunityIcons name="clock-outline" size={20} color="black" style={{}}/>
-          <TextInput
-            placeholder="12:00 am"
-            placeholderTextColor={'#00000080'}
-            style={styles.textInput}
-          
-          />
-          </View>
+        <TextInput
+          placeholder="Select Date"
+          placeholderTextColor="#00000080"
+          style={{ flex: 1, marginLeft: 10, color:'black' }}
+          value={selectedDate}
+          editable={false}
+        />
+      </View>
           </View>
           </View>
             {/* <InputwTitle  title={'Task Date'} placeholder={'02/02/2025'} icon={<MaterialCommunityIcons name="calendar-month-outline" size={20} color="black" style={{alignSelf:'center'}}/>} /> */}
-            <InputwTitle  title={'Assigned To'} placeholder={'John'} icon={<Image source={require('../../Asesst/task3.png')} style={{
-              // width:20, 
+             <InputWithDropdown title={'Assign To'} placeholder={'Select Resource'} icon={<Image source={require('../../Asesst/task3.png')} style={{
+              // width:20,
               width:wp('5.3%'),
-              // height:20,
-              height:hp('2.57%')
-              }} />} />
+              //  height:19,
+               height:hp('2.55%')
+               }}/>} item={Resource}/>
             {/* <TextInput multiline={true}  title={'Description'} placeholder={'Construction of a four-story commercial office building{ \n} with a total floor area of 15,000 square feet.{}including parking, HVAC, electrical, and landscaping.'}  style={styles.innercontainer}icon={} /> */}
             <View style={{ }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' , marginTop: 10 }}>
@@ -106,13 +151,11 @@ const CreateTask = ({navigation}) => {
             multiline={true}
           />
         </View>
-       
-            
          </View>
          <View style={styles.button}>
          <CustomButton  name={'Save'} onPress={() => { setModalVisible(true)}}/>
          </View>
-
+             </ScrollView>
            <Modal
                  visible={modalVisible}
                  animationType="slide"
@@ -140,6 +183,22 @@ const CreateTask = ({navigation}) => {
                    </View>
                  </View>
                </Modal>
+               <Modal visible={calendarVisible} transparent animationType="slide">
+        <View style={styles.modalBackground}>
+          <View style={styles.calendarContainer}>
+            <Calendar onDayPress={handleDayPress} markedDates={{
+              [selectedDate]: {
+                selected: true,
+                marked: true,
+                selectedColor: '#00adf5',
+              },
+            }} />
+            <TouchableOpacity onPress={() => setCalendarVisible(false)} style={styles.closeButton}>
+              <Text style={styles.closeButtonText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
       
     </View>
   )
@@ -152,7 +211,7 @@ const styles = StyleSheet.create({
         // width: '100%',
         width: wp('90%'),
         // height:600,
-        height:hp('74.3%'),
+        height:hp('94.3%'),
         backgroundColor: 'white',
         borderRadius: 20,
         marginTop: 10,
@@ -204,7 +263,8 @@ const styles = StyleSheet.create({
         color: 'black',
       },
       button:{
-        marginTop:10
+        marginTop:10,
+        alignSelf:'center'
       },
       modalWrapper3: {
     flex: 1,
@@ -265,6 +325,33 @@ const styles = StyleSheet.create({
     fontSize: hp('2.98%'),
     fontFamily: 'Manrope',
     textAlign:'center'
+  },
+  //  textInput: {
+  //   borderWidth: 1,
+  //   borderColor: '#ccc',
+  //   paddingHorizontal: 10,
+  //   paddingVertical: 12,
+  //   borderRadius: 5,
+  // },
+  modalBackground: {
+    flex: 1,
+    backgroundColor: '#00000099',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  calendarContainer: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    padding: 20,
+    width: '90%',
+  },
+  closeButton: {
+    marginTop: 10,
+    alignItems: 'center',
+  },
+  closeButtonText: {
+    color: 'blue',
+    fontSize: 16,
   },
 
 })
