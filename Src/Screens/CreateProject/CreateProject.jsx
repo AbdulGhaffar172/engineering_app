@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -26,72 +26,168 @@ import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-nativ
 import { WebView } from 'react-native-webview';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import CompanyDropDown from '../../Components/CompanyDropDown';
+import InputWithDropdown from '../../Components/InputWithDropdown';
+import ResourcesList from '../../Components/ResourcesList'; // ✅ create or use your component
+import APIS from '../../lib/API';
 const { width } = Dimensions.get('window');
 
+const Company = [
+  { label: 'Deatrick Engineering Association', value: 'Deatrick Engineering Association', id:1 },
+  { label: 'Amazon', value: 'Amazon', id:2},
+  { label: 'Microsoft', value: 'Microsoft', id:3 },
+];
 
- const recentlyViewed = [
-  {
-    id: '1',
-    colors: ['#B8A1F5', '#AE94F4'],
-    image: require('../../Asesst/resource1.png'),
-    title: 'Jacob',
-    ranktitle:'Lab inspection',
-    subtitle: 'Civil Engineer',
-    containerColor: '#F8F3FF',
-  },
-  {
-    id: '2',
-    colors: ['#8EC7FC',  '#8EC7FC'],
-    image: require('../../Asesst/resource2.png'),
-    title: 'Jacob',
-    ranktitle:'Lab inspection',
-    subtitle: 'Welder',
-    containerColor: '#F1F8FF',
-  },
- 
-  {
-    id: '4',
-    colors: ['#F8CC88',  '#F8CC88'],
-    image: require('../../Asesst/resource4.png'),
-    title: 'Jacob',
-    ranktitle:'Lab inspection',
-    subtitle: 'Welder',
-    containerColor: '#FFF5E7',
-  },
-  {
-    id: '5',
-    colors: ['#FA8B9F',  '#FA8B9F'],
-    image: require('../../Asesst/resource5.png'),
-    title: 'Jacob',
-    ranktitle:'Lab inspection',
-    subtitle: 'Civil Engineer',
-    containerColor: '#FFF3FC',
-  },
-  {
-    id: '6',
-    colors: ['#8EC7FC',  '#8EC7FC'],
-    image: require('../../Asesst/resource2.png'),
-    title: 'Jacob',
-    ranktitle:'Lab inspection',
-    subtitle: 'Civil Engineer',
-    containerColor: '#F1F8FF',
-  },
- 
-  ];
+const Client = [
+  { label: 'John', value: 'John', id:1 },
+  { label: 'Roger', value: 'Roger', id:2 },
+  { label: 'Ghaffar', value: 'Ghaffar', id:3 },
+];
 
 const CreateProject = ({ navigation }) => {
+  const [title, setTitle] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [description, setDescription] = useState('');
+  const [clients, setClients] = useState(null);
+  const [companies, setCompanies] = useState(null);
+ const [professionalEntries, setProfessionalEntries] = useState([]);
+  const [fieldEntries, setFieldEntries] = useState([]);
+
   const [modalVisible, setModalVisible] = useState(false);
   const [modalVisible1, setModalVisible1] = useState(false);
   const [modalVisible2, setModalVisible2] = useState(false);
   const [modalVisible3, setModalVisible3] = useState(false);
   const [modalVisible4, setModalVisible4] = useState(false);
+
   const [selectedFile, setSelectedFile] = useState(null);
+  const [selectedAddress, setSelectedAddress] = useState('');
+  const [mapModalVisible, setMapModalVisible] = useState(false);
+  const [selectedCoords, setSelectedCoords] = useState(null);
+  const [attachments, setAttachments] = useState([]);
 
- const [selectedAddress, setSelectedAddress] = useState('');
-       const [mapModalVisible, setMapModalVisible] = useState(false);
-       const [selectedCoords, setSelectedCoords] = useState(null);
+  // ✅ Resources API state
+const [resources, setResources] = useState([]);
+const [loading, setLoading] = useState(true);
+const [selectedResources, setSelectedResources] = useState([]); // ✅ added
 
-         const [attachments, setAttachments] = useState([]);
+const toggleResource = (id) => {
+  setSelectedResources((prev) =>
+    prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id]
+  );
+};
+
+  // ✅ Fetch resources
+  const GetResource = async () => {
+    try {
+      const response = await fetch(APIS.resources, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response:", result);
+
+      if (result?.data) {
+        setResources(result.data);
+      } else {
+        setResources([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching resources:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetResource();
+  }, []);
+
+const Projects = async () => {
+  try {
+    // ✅ Merge both services
+    const mergedServices = [...(professionalEntries || []), ...(fieldEntries || [])];
+
+    // ✅ Clean and filter only valid services
+    const projectServices = mergedServices
+      .filter(item => item?.service_id && item?.unit && item?.rate) // must have all three
+      .map(item => ({
+        service_id: Number(item.service_id),
+        unit: Number(item.unit),
+        cost: Number(item.rate),
+      }));
+
+    const formData = new FormData();
+
+    // 🔹 Basic fields
+    formData.append("company_id", companies?.id ?? "");
+    formData.append("client_id", clients?.id ?? "");
+    formData.append("client_name", clients?.value ?? "");
+    formData.append("email", email || "");
+    formData.append("phone", phone || "");
+    formData.append("title", title || "");
+    formData.append("description", description || "");
+    formData.append("address", selectedAddress || "");
+    formData.append("is_active", "1"); // ✅ Laravel expects "1"/"0"
+
+    // 🔹 Resources
+    if (selectedResources?.length) {
+      selectedResources.forEach((resId, i) => {
+        formData.append(`resource_ids[${i}]`, resId);
+      });
+    }
+
+    // 🔹 Documents
+    if (attachments?.length > 0) {
+      attachments
+        .filter(file => file?.uri)
+        .forEach((file, i) => {
+          const isPdf = file.name?.toLowerCase().endsWith(".pdf");
+          formData.append(`documents[${i}]`, {
+            uri: file.uri,
+            type: isPdf ? "application/pdf" : "image/jpeg",
+            name: file.name || `file_${i}.${isPdf ? "pdf" : "jpg"}`,
+          });
+        });
+    }
+
+    // 🔹 Project Services (must be array)
+    projectServices.forEach((srv, i) => {
+      formData.append(`project_services[${i}][service_id]`, srv.service_id);
+      formData.append(`project_services[${i}][unit]`, srv.unit);
+      formData.append(`project_services[${i}][cost]`, srv.cost);
+    });
+
+    // 📋 Debug log before sending
+    console.warn("📤 Final Project Services:", projectServices);
+
+    const response = await fetch(APIS.projects, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${global.UserToken}`,
+      },
+      body: formData,
+    });
+
+   const result = await response.json();
+console.warn("✅ Project Create API Response:", result);
+
+if (response.ok && result.data) {
+  // Alert.alert("Success", "Project created successfully");
+  setModalVisible3(true);
+} else {
+  Alert.alert("Error", JSON.stringify(result.errors || result.message || "Unknown error"));
+}
+
+  } catch (error) {
+    console.warn("❌ Error:", error);
+    Alert.alert("Error", "Failed to create Project");
+  }
+};
+
+
 
        const pickDocument = async () => {
          try {
@@ -229,6 +325,8 @@ const CreateProject = ({ navigation }) => {
         <InputwTitle
           title={'Project Title'}
           placeholder={'Westlake Commercial Complex - Phase II'}
+          onChangeText={setTitle}
+          value={title}
           icon={<Image source={require('../../Asesst/task1.png')} style={{
             // width:20,
             width:wp('5.3%'),
@@ -237,20 +335,60 @@ const CreateProject = ({ navigation }) => {
 
             }} />}
         />
-        <CompanyDropDown/>
-                {/* <InputwTitle
-          title={'Company'}
-          placeholder={'Deatrick Engineering Association'}
-          icon={<Image source={require('../../Asesst/company.png')} style={{
-            // width:20,
-            width:wp('5%'),
-            //  height:18,
-             height:hp('2.8%'),
-
-            }} />}
-        /> */}
+        {/* <CompanyDropDown placeholder={'Select Company'} title={'Company'} company={companies} icon={ <Image
+                  source={require('../../Asesst/company.png')}
+                  style={styles.icon}
+                />}/> */}
+                
+                <InputWithDropdown
+            title={"Company"}
+            placeholder={"Select Company"}
+            icon={
+              <Image
+                source={require("../../Asesst/company.png")}
+                style={styles.icon}
+              />
+            }
+            item={Company}
+            onSelect={(item) => setCompanies(item)} // ✅ full object
+          />
+             
         <Text style={styles.sectionTitle}>Client's Info</Text>
-        <InputwTitle
+        <View>
+           <TouchableOpacity style={{ backgroundColor:'#F1F8FF', 
+                      // width:'20%' ,
+                      width:wp('15%'),
+                      // height:20,
+                      height: hp('2.5%'),
+                       justifyContent:'center', alignItems:'center', borderRadius:10,
+                        alignSelf:'flex-end',
+                        position:'absolute',
+                        top:9,
+                        }} onPress={()=>{navigation.navigate('CreateClient')}}>
+                          <Text style={{color:'#90C9FC', fontSize: hp('1.25%'),fontWeight:'500', fontFamily: 'Manrope',
+                          }}>Add New</Text></TouchableOpacity>
+        </View>
+         {/* <CompanyDropDown placeholder={'Select Client'} title={'Client Name'} company={client} icon={ <Image
+                  source={require('../../Asesst/Client.png')}
+                  style={{
+                     width:wp('5.3%'),
+            //  height:20,
+             height:hp('2.48%'),
+                  }}
+                />}/> */}
+                <InputWithDropdown
+            title={"Client Name"}
+            placeholder={"Select Client"}
+            icon={
+              <Image
+                source={require("../../Asesst/Client.png")}
+                style={{ width: wp("5.3%"), height: hp("2.48%") }}
+              />
+            }
+            item={Client}
+            onSelect={(item) => setClients(item)} // ✅ full object
+          />
+        {/* <InputwTitle
           title={"Client's Name"}
           placeholder={'Evergreen Property Developers'}
           icon={<Image source={require('../../Asesst/Client.png')} style={{
@@ -259,7 +397,7 @@ const CreateProject = ({ navigation }) => {
             //  height:20,
              height:hp('2.48%'),
             }} />}
-        />
+        /> */}
        <Location  title={'Location'} placeholder={ 
         selectedAddress
         ? selectedAddress
@@ -288,6 +426,8 @@ const CreateProject = ({ navigation }) => {
             placeholderTextColor={'#00000080'}
             style={styles.textArea}
             multiline={true}
+            onChangeText={setDescription}
+            value={description}
           />
         </View>
       </View>
@@ -507,23 +647,28 @@ const CreateProject = ({ navigation }) => {
                     </TouchableOpacity>
                   </View>
                   <View style={{flexDirection:'row', alignItems:'center', height:hp('47%')}}>
-                  <FlatList
-              data={recentlyViewed}
-              keyExtractor={(item) => item.id}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => (
-                <AddResources
-                  colors={item.colors}
-                  image={item.image}
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  containerColor={item.containerColor}
-                 
-                />
-              )}
-              
-            
-            />
+                  {loading ? (
+  <Text style={{ textAlign: "center", marginTop: 20 }}>Loading...</Text>
+) : (
+<FlatList
+  data={resources}
+  keyExtractor={(item) => item.id.toString()}
+  showsVerticalScrollIndicator={false}
+  renderItem={({ item }) => (
+    <AddResources
+      colors={item.colors || ["#8EC7FC", "#8EC7FC"]}
+      image={item.image_url ? { uri: item.image_url } : require("../../Asesst/resource1.png")}
+      title={item.name}
+      subtitle={item.type}
+      containerColor={item.containerColor || "#F1F8FF"}
+      checked={selectedResources.includes(item.id)} // ✅ fixed
+      onToggle={() => toggleResource(item.id)} // ✅ fixed
+    />
+  )}
+/>
+
+)}
+
             </View>
             <View style={{flexDirection:'row', justifyContent:'space-between', marginTop:13}}>
             <TouchableOpacity
@@ -586,7 +731,12 @@ const CreateProject = ({ navigation }) => {
                     </TouchableOpacity>
                   </View>
                   <View style={{flex:1}}>
-                    <ServicesTopTabNavigation/>
+                  <ServicesTopTabNavigation
+        onChangeProfessionalEntries={setProfessionalEntries}
+        onChangeFieldEntries={setFieldEntries}
+      />
+
+
                   </View>
                  
                  
@@ -600,7 +750,7 @@ const CreateProject = ({ navigation }) => {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.closeButton}
-              onPress={() => {setModalVisible3(true), setModalVisible4(false)}}
+              onPress={() => {Projects(); }}
             >
               <Text style={styles.closeButtonText}>Save</Text>
               
@@ -871,4 +1021,8 @@ attachmentName: {
   color: '#333',
   marginRight: 5,
 },
+icon: {
+    width: wp('4%'),
+    height: hp('2.2%'),
+  },
 });

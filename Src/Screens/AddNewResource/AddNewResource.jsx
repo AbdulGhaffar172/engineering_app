@@ -1,81 +1,294 @@
-import { StyleSheet, Text, View, Image, TextInput, Modal, TouchableOpacity } from 'react-native'
-import React, {useState} from 'react'
-import HeaderwTitle from '../../Components/HeaderwTitle'
-import InputwTitle from '../../Components/InputwTitle'
-import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import { 
+  StyleSheet, 
+  Text, 
+  View, 
+  Image, 
+  Modal, 
+  TouchableOpacity, 
+  ScrollView, 
+  Alert 
+} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import HeaderwTitle from '../../Components/HeaderwTitle';
+import InputwTitle from '../../Components/InputwTitle';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import Button from '../../Components/Button';
 import LinearGradient from 'react-native-linear-gradient';
-const AddNewResource = ({navigation}) => {
-    const [modalVisible, setModalVisible] = useState(false);
-  return (
-    <View style={{flex:1, paddingHorizontal:20, paddingTop:20}}>
-      <HeaderwTitle title="Add New Resource" />
-      <View style={{ marginTop:20, backgroundColor:'white', borderRadius:20, paddingHorizontal:20, paddingBottom:10}}>
-        <InputwTitle title="Resource Name" placeholder="John Doe" icon={<Image source={require('../../Asesst/Client.png')} style={styles.image} />} />
-         <InputwTitle title="E-mail" placeholder="abc@gmail.com" icon={<Image source={require('../../Asesst/Email.png')} style={styles.img1} />} />
-          <InputwTitle title="Contact Number" placeholder="+92123456789" icon={<Image source={require('../../Asesst/Phone.png')} style={styles.img2} />} />
-           <InputwTitle title="Emergency Number" placeholder="1122" icon={<Image source={require('../../Asesst/Emergency.png')} style={styles.image} />} />
-            <InputwTitle title="Role" placeholder="Architect" icon={<Image source={require('../../Asesst/role.png')} style={styles.img2} />} />
-             <View style={{  }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <Image source={require('../../Asesst/Description.png')} style={{
-                          // width:14,
-                          width:wp('3.7%'),
-                          //  height:20,
-                           height:hp('2.54%'),
-                            marginRight:10}} />
-                        <Text style={styles.sectionTitle1}>Description</Text>
-                      </View>
-                      <TextInput
-                        placeholder="Construction of a four-story commercial office building including parking, HVAC, electrical, and landscaping."
-                        placeholderTextColor={'#00000080'}
-                        style={styles.textArea}
-                        multiline={true}
-                      />
-                    </View>
-      </View>
-      <View style={styles.buttonContainer}>
-        <Button title="Save" onPress={() => setModalVisible(true)} />
-      </View>
-      <Modal
-                       visible={modalVisible}
-                       animationType="slide"
-                       transparent
-                       onRequestClose={() => setModalVisible(false)}
-                     >
-                       <View style={styles.modalWrapper3}>
-                         <View style={styles.modalContent3}>
-                          <Image source={require('../../Asesst/Congrates.png')} style={styles.img} />
-                           <Text style={styles.modalTitle1}>You have successfully created a new project</Text>
-                           <LinearGradient
-                             colors={['#32546E', '#326E9C']}
-                             start={{ x: 1, y: 0 }}
-                             end={{ x: 1, y: 1 }}
-                             style={styles.closeButton1}
-                           >
-                           <TouchableOpacity
-                             // style={styles.closeButton}
-                             onPress={() =>{ setModalVisible(false), navigation.goBack()}}
-                           >
-                             <Text style={styles.closeButtonText1}>Done</Text>
-                             
-                           </TouchableOpacity>
-                           </LinearGradient>
-                         </View>
-                       </View>
-                     </Modal>
-    </View>
-  )
-}
+import InputWithDropdown from '../../Components/InputWithDropdown';
+import { pick, keepLocalCopy, types } from "@react-native-documents/picker";
+import APIS from '../../lib/API';
 
-export default AddNewResource
+const AddNewResource = ({ navigation, route }) => {
+  const editResource = route.params?.resource || null;
+
+  const [attachment, setAttachment] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [role, setRole] = useState(null);
+  const [pto, setPto] = useState(null);
+  const [designation, setDesignation] = useState(null);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [date, setDate] = useState("");
+
+  // dropdown options
+  const Role = [
+    { label: "Manager", value: "Manager", id: 1 },
+    { label: "Resource", value: "Resource", id: 2 },
+  ];
+
+  const Pto = [
+    { label: "General", value: "General", id: 1 },
+    { label: "Non Pto", value: "Non Pto", id: 2 },
+    { label: "Pto 3 year", value: "Pto 3 year", id: 3 },
+    { label: "Pto 5 year", value: "Pto 5 year", id: 4 },
+  ];
+
+  const Designation = [
+    { label: "Field Tech", value: "Field Tech", id: 1 },
+    { label: "Lab Tech", value: "Lab Tech", id: 2 },
+  ];
+
+  // prefill on edit
+  useEffect(() => {
+    if (editResource) {
+      setName(editResource.name || "Not Provided");
+      setEmail(editResource.email || "Not Provided");
+      setPhone(editResource.phone || "Not Provided");
+      setDate(editResource.extra_attributes?.joined_date || "Not Provided");
+
+      setRole(
+        editResource.extra_attributes?.role
+          ? { label: editResource.extra_attributes.role, value: editResource.extra_attributes.role }
+          : null
+      );
+      setPto(
+        editResource.extra_attributes?.pto
+          ? { label: editResource.extra_attributes.pto, value: editResource.extra_attributes.pto }
+          : null
+      );
+      setDesignation(
+        editResource.extra_attributes?.designation
+          ? { label: editResource.extra_attributes.designation, value: editResource.extra_attributes.designation }
+          : null
+      );
+
+      if (editResource.image_url) {
+        setAttachment({ uri: editResource.image_url });
+      }
+    }
+  }, [editResource]);
+
+  const Resource = async () => {
+    if (!name.trim()) return Alert.alert("Validation Error", "Please enter resource name");
+    if (!phone.trim()) return Alert.alert("Validation Error", "Please enter phone number");
+    if (!email.trim()) return Alert.alert("Validation Error", "Please enter email");
+    if (!role) return Alert.alert("Validation Error", "Please select role");
+    if (!pto) return Alert.alert("Validation Error", "Please select PTO");
+    if (!designation) return Alert.alert("Validation Error", "Please select designation");
+    if (!date.trim()) return Alert.alert("Validation Error", "Please enter the joining date");
+
+    try {
+      const payload = {
+        company_id: 1,
+        name: name === "Not Provided" ? "" : name,
+        email: email === "Not Provided" ? "" : email,
+        phone: phone === "Not Provided" ? "" : phone,
+        address: "H# 329, Railway Scheme 1-A, Chaklala, Rawalpindi",
+        type: "admin",
+        is_active: true,
+        extra_attributes: {
+          pto: pto?.value || "",
+          role: role?.value || "",
+          designation: designation?.value || "",
+          joined_date: date === "Not Provided" ? "" : date,
+        },
+        image_url: attachment ? attachment.uri : null,
+      };
+
+      const url = editResource 
+        ? `${APIS.resources}/${editResource.slug}` 
+        : APIS.resources;
+
+      const method = editResource ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const text = await response.text();
+      console.log("📥 Raw response:", text);
+
+      let result;
+      try {
+        result = JSON.parse(text);
+      } catch (err) {
+        throw new Error("Server did not return JSON. Got instead:\n" + text);
+      }
+
+      if (result?.data) {
+        setModalVisible(true);
+      } else {
+        Alert.alert("⚠️ Failed", "Unexpected response format");
+      }
+    } catch (error) {
+      console.error("❌ Error:", error);
+      Alert.alert("Error", "Something went wrong!");
+    }
+  };
+
+  const pickDocument = async () => {
+    try {
+      const [file] = await pick({
+        allowMultiSelection: false,
+        type: [types.images],
+      });
+
+      if (!file || !file.uri) return;
+
+      const fileName =
+        file.name?.trim() ||
+        file.fileName?.trim() ||
+        file.uri.split("/").pop() ||
+        "Document";
+
+      const [localCopy] = await keepLocalCopy({
+        files: [{ uri: file.uri, fileName }],
+        destination: "cachesDirectory",
+      });
+
+      const localUri = localCopy?.localUri || localCopy?.uri;
+      if (!localUri) return;
+
+      setAttachment({ uri: localUri, name: fileName });
+    } catch (err) {
+      if (err.name === "USER_CANCELED") return;
+      console.error("❌ Picker error:", err);
+    }
+  };
+
+  return (
+    <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 20 }}>
+      <HeaderwTitle title={editResource ? "Edit Resource" : "Add New Resource"} />
+      <ScrollView style={{ marginTop: 20, backgroundColor: "white", borderRadius: 20, paddingHorizontal: 20, paddingBottom: 20 }}>
+        <InputwTitle title="Resource Name" placeholder="Enter Name" value={name} onChangeText={setName}
+          icon={<Image source={require("../../Asesst/Client.png")} style={styles.image} />} />
+        <InputwTitle title="E-mail" placeholder="Enter Email" value={email} onChangeText={setEmail}
+          icon={<Image source={require("../../Asesst/Email.png")} style={styles.img1} />} />
+        <InputwTitle title="Contact Number" placeholder="Enter Phone Number" value={phone} onChangeText={setPhone}
+          icon={<Image source={require("../../Asesst/Phone.png")} style={styles.img2} />} />
+        <InputwTitle title="Join Date" placeholder="Enter Date" value={date} onChangeText={setDate}
+          icon={<Image source={require("../../Asesst/Calender.png")} style={styles.image} />} />
+
+       <InputWithDropdown
+  icon={<Image source={require("../../Asesst/role.png")} style={styles.img2} />}
+  title="Role"
+  placeholder={
+    editResource
+      ? role?.label || "Not Provided"
+      : "Select Role"
+  }
+  item={Role}
+  onSelect={setRole}
+/>
+
+<InputWithDropdown
+  icon={<Image source={require("../../Asesst/Unit.png")} style={styles.image} />}
+  title="PTO"
+  placeholder={
+    editResource
+      ? pto?.label || "Not Provided"
+      : "Select PTO"
+  }
+  item={Pto}
+  onSelect={setPto}
+/>
+
+<InputWithDropdown
+  icon={<Image source={require("../../Asesst/Service.png")} style={styles.image} />}
+  title="Designation"
+  placeholder={
+    editResource
+      ? designation?.label || "Not Provided"
+      : "Select Designation"
+  }
+  item={Designation}
+  onSelect={setDesignation}
+/>
+
+
+        <View style={{ marginTop: 15 }}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Image source={require("../../Asesst/Description.png")} style={{ width: wp("3.7%"), height: hp("2.54%"), marginRight: 10 }} />
+            <Text style={styles.sectionTitle1}>Upload Profile</Text>
+          </View>
+         <TouchableOpacity
+    onPress={pickDocument}
+    activeOpacity={0.8}
+    disabled={editResource && !attachment} // optional: disable pick if you want
+  >
+    <View style={styles.uploadContainer}>
+      {attachment?.uri ? (
+  <Image
+    source={{ uri: attachment.uri }}
+    style={styles.previewImage}
+    resizeMode="contain"
+  />
+) : editResource ? (
+  <Text style={{ color: "#666", fontSize: 14 }}>Not Provided</Text>
+) : (
+  <View style={styles.innerBox}>
+    <Image
+      source={require("../../Asesst/Upload.png")}
+      style={styles.icon}
+      resizeMode="contain"
+    />
+    <Text style={styles.label}>Drop your profile here</Text>
+  </View>
+)}
+
+    </View>
+  </TouchableOpacity>
+        </View>
+      </ScrollView>
+
+      <View style={styles.buttonContainer}>
+        <Button title={editResource ? "Update" : "Save"} onPress={Resource} />
+      </View>
+
+      <Modal visible={modalVisible} animationType="slide" transparent>
+        <View style={styles.modalWrapper3}>
+          <View style={styles.modalContent3}>
+            <Image source={require("../../Asesst/Congrates.png")} style={styles.img} />
+            <Text style={styles.modalTitle1}>
+              {editResource ? "You have successfully updated the resource" : "You have successfully created a new resource"}
+            </Text>
+            <LinearGradient colors={["#32546E", "#326E9C"]} start={{ x: 1, y: 0 }} end={{ x: 1, y: 1 }} style={styles.closeButton1}>
+              <TouchableOpacity onPress={() => { setModalVisible(false); navigation.goBack(); }}>
+                <Text style={styles.closeButtonText1}>Done</Text>
+              </TouchableOpacity>
+            </LinearGradient>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+};
+
+export default AddNewResource;
+
 
 const styles = StyleSheet.create({
     image:{
         // width:20,
         // height:20,
         width: wp ('5.5%'),
-        height: hp ('2.6%'),
+        height: hp ('2.7%'),
     },
     img1:{
         // width:20,
@@ -173,7 +386,46 @@ const styles = StyleSheet.create({
     width: wp('39%'),
     alignSelf:'center', 
     // height:46,
-    height: hp('20%'),
+    // height: hp('20%'),
 },
+uploadContainer: {
+    width: wp("80%"),
+    alignSelf: "center",
+    backgroundColor: "#f5f5f5",
+    borderRadius: 12,
+    paddingVertical: hp("4%"),
+    paddingHorizontal: wp("5%"),
+    marginBottom: hp("2%"),
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+    overflow: "hidden",
+  },
+  innerBox: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  icon: {
+    width: wp("10%"),
+    height: wp("10%"),
+    marginBottom: hp("1%"),
+  },
+  label: {
+    color: "#000",
+    fontSize: hp("1.8%"),
+    fontFamily: "Manrope-Medium",
+  },
+  previewImage: {
+    width: wp("100%"),
+    height: hp("15%"),
+    borderRadius: 10,
+    alignSelf: "center",
+  },
+  imag1: {
+    width: wp("70%"),
+    height: hp("12%"),
+    borderRadius: 10,
+  },
     
 })

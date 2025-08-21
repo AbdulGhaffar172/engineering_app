@@ -3,24 +3,16 @@ import React, { useState } from 'react';
 import { Dropdown } from 'react-native-element-dropdown';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
-const CompanyDropDown = () => {
+const CompanyDropDown = ({icon,company,title, placeholder}) => {
   const [selectedCompany, setSelectedCompany] = useState(null);
 
-  const companies = [
-    { label: 'Deatrick Engineering Association', value: 'Deatrick Engineering Association' },
-    { label: 'Amazon', value: 'Amazon' },
-    { label: 'Microsoft', value: 'Microsoft' },
-   
-  ];
+  const companies = company
 
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Image
-          source={require('../Asesst/company.png')}
-          style={styles.icon}
-        />
-        <Text style={styles.label}>Company</Text>
+       {icon}
+        <Text style={styles.label}>{title}</Text>
       </View>
 
       <Dropdown
@@ -28,7 +20,7 @@ const CompanyDropDown = () => {
   data={companies}
   labelField="label"
   valueField="value"
-  placeholder="Select Company"
+  placeholder={placeholder}
   placeholderStyle={styles.placeholder}
   selectedTextStyle={styles.selectedText}
   itemTextStyle={styles.itemText} 
@@ -44,7 +36,7 @@ export default CompanyDropDown;
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: hp('1%'),
+    marginVertical: hp('1.1%'),
   },
   label: {
     fontSize: hp('1.75%'),

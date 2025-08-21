@@ -22,7 +22,7 @@ const Location = ({icon, title, placeholder, onPress}) => {
             // width:'80%',
             width:wp('60%'),
             //  height:48,
-             height: hp('6.5%'),
+             height: hp('5.5%'),
               // fontSize:12,
               fontSize: hp('1.5%'),
               fontWeight:'400',

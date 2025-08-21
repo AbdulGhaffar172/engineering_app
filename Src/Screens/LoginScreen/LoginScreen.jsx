@@ -4,7 +4,8 @@ import InputEmail from '../../Components/InputEmail'
 import Button from '../../Components/Button'
 import Password from '../../Components/Password'
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
-
+import DeviceInfo from 'react-native-device-info';
+import APIS from '../../lib/API'
 const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,18 +31,56 @@ const LoginScreen = ({ navigation }) => {
     }
   };
 
-  const handleLogin = () => {
-  if (!emailError && !passwordError && email && password) {
-    if (email.toLowerCase() === 'admin123@gmail.com' && password === 'Admin123') {
-      navigation.navigate('DrawerNavigation');
+const Login = async () => {
+  try {
+    const deviceName = await DeviceInfo.getDeviceName(); // Get actual device name
+
+    const formData = new FormData();
+    formData.append('email', email);
+    formData.append('password', password);
+    formData.append('device_name', deviceName || 'unknown-device');
+
+    const response = await fetch(APIS.login, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+      },
+      body: formData,
+    });
+
+    const data = await response.json();
+    console.warn('data', data)
+    global.UserToken = data?.token;
+    console.warn('UserToken', global.UserToken) 
+    if (response.ok) {
+      const userType = data?.user?.type;
+
+      if (userType === '0') {
+        navigation.navigate('DrawerNavigation');
+      } else if (userType === '1') {
+        navigation.navigate('UserDrawerNavigation');
+      } else {
+        alert('Unrecognized user type.');
+      }
     } else {
-      navigation.navigate('UserDrawerNavigation');
+      alert(data.message || 'Login failed');
     }
+  } catch (error) {
+    console.error('🚨 Error during login:', error);
+    alert('Something went wrong. Please try again.');
+  }
+};
+
+
+ const handleLogin = () => {
+  if (!emailError && !passwordError && email && password) {
+    Login();
   } else {
     if (!email) setEmailError('Email is required');
     if (!password) setPasswordError('Password is required');
   }
 };
+
 
 
   return (
