@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View, Modal, FlatList, TouchableOpacity } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, Modal, FlatList, TouchableOpacity, TextInput } from 'react-native'
 import React, { useState } from 'react'
 import HeaderwTitle from '../../../Components/HeaderwTitle'
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -10,6 +10,9 @@ import CustomButton from '../../../Components/CustomButton'
 import Feather from 'react-native-vector-icons/Feather';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import Button from '../../../Components/Button';
+import { Dropdown } from 'react-native-element-dropdown';
+
+
 const data = [
   { id: 1,
         Test: '1',
@@ -28,27 +31,39 @@ const data = [
         Dens: '115.0',
         Compact: '0.0',
         Required: '95.4',
-        Status: 'Fail' },
-          { id: 3,
-            Test: '2',
-        Location: 'N Hart Boulevard, Orlando, FL 32818',
+        Status: 'Pass' 
+    },
+    { id: 2,
+        Test: '1',
+        Location: 'Retention Pond Area',
         Elev: '( )', 
         Moist:'11.5',
         Dens: '115.0',
         Compact: '0.0',
         Required: '95.4',
-        Status: 'Pass' },
-        
-        
+        Status: 'Pass' 
+    },
     
+    
+       
 ]
 const UserReport = ({navigation}) => {
     const [isModalVisible, setModalVisible] = useState(false);
     const [isModalVisible1, setModalVisible1] = useState(false);
+     const [selectedPin, setSelectedPin] = useState(null);
+
+  const pincodes = [
+    { label: '250001(Dark gray / brown silty)', value: '250001(Dark gray / brown silty)' },
+    { label: '250002(Light gray / brown silty)', value: '250002(Light gray / brown silty)' },
+
+  ];
   return (
     <View style={{flex:1}}>
     <ScrollView style={{flex:1, padding:20}} nestedScrollEnabled={true} contentContainerStyle={{ flexGrow: 1 }}>
         <HeaderwTitle title="Report" />
+         <Text style={{ fontSize: 16, fontWeight: '500', marginTop: 20, color: 'black', alignSelf: 'center', fontFamily: 'Manrope' }}>
+                           Field Density Report
+                        </Text>
         <View style={{ marginTop:20, backgroundColor:'white', borderRadius:20, padding:20}}>
             <View style={{ backgroundColor:'#F2F2F2', borderRadius:20, padding:20}}>
             <View style={{flexDirection:'row', marginBottom:10}}>
@@ -91,54 +106,54 @@ const UserReport = ({navigation}) => {
                 <Text style={styles.text}>LPX_202503</Text>
                 </View>
             </View>
-            <View style={{flexDirection:'row', marginBottom:10}}>
+            {/* <View style={{flexDirection:'row', marginBottom:10}}>
                 <View style={{width: wp('25%')}}>
                 <Text style={styles.heading}>Client:</Text>
                 </View>
                 <View>
                 <Text style={styles.text}>Horizon Construction Group</Text>
                 </View>
-            </View>
-            {/* <View style={{flexDirection:'row', marginBottom:10}}>
+            </View> */}
+            <View style={{flexDirection:'row', marginBottom:10}}>
                 <View style={{width: wp('25%')}}>
                 <Text style={styles.heading}>Suprintendent:</Text>
                 </View>
                 <View>
                 <Text style={styles.text}>J.Danials</Text>
                 </View>
-            </View> */}
-            {/* <View style={{flexDirection:'row', marginBottom:10}}>
+            </View>
+            <View style={{flexDirection:'row', marginBottom:10}}>
                 <View style={{width: wp('25%')}}>
                 <Text style={styles.heading}>Permit Agency:</Text>
                 </View>
                 <View>
                 <Text style={styles.text}>Orange Country Development</Text>
                 </View>
-            </View> */}
-            {/* <View style={{flexDirection:'row', marginBottom:10}}>
+            </View>
+            <View style={{flexDirection:'row', marginBottom:10}}>
                 <View style={{width: wp('25%')}}>
                 <Text style={styles.heading}>Permit No:</Text>
                 </View>
                 <View>
                 <Text style={styles.text}>OC_4578932</Text>
                 </View>
-            </View> */}
-            {/* <View style={{flexDirection:'row', marginBottom:10}}>
+            </View>
+            <View style={{flexDirection:'row', marginBottom:10}}>
                 <View style={{width: wp('25%')}}>
                 <Text style={styles.heading}>Technician:</Text>
                 </View>
                 <View>
                 <Text style={styles.text}>Mr. Cartor</Text>
                 </View>
-            </View> */}
-            {/* <View style={{flexDirection:'row', marginBottom:10}}>
+            </View>
+            <View style={{flexDirection:'row', marginBottom:10}}>
                 <View style={{width: wp('25%')}}>
                 <Text style={styles.heading}>Proctor No:</Text>
                 </View>
                 <View>
                 <Text style={styles.text}>PCT_12345</Text>
                 </View>
-            </View> */}
+            </View>
             {/* <View style={{flexDirection:'row', marginBottom:10}}>
                 <View style={{width: wp('25%')}}>
                 <Text style={styles.heading}>Max.Dry Density:</Text>
@@ -158,47 +173,69 @@ const UserReport = ({navigation}) => {
             
             </View>
         </View>
+        
+
         <View style={{marginTop:20, backgroundColor:'white', borderRadius:20, padding:20}}>
             <Text style={styles.Topic}>
-                Material Description:
+                Proctor No:
             </Text>
-            <View style={styles.field}>
-                <Text style={styles.heading}>Moodboarding And Inspiration Gathering</Text>
-            </View>
+            <Dropdown
+        style={styles.dropdown}
+        data={pincodes}
+        labelField="label"
+        valueField="value"
+        placeholder="Select Pincode"
+        placeholderStyle={styles.placeholder}
+        selectedTextStyle={styles.selectedText}
+        itemTextStyle={styles.itemText}
+        value={selectedPin}
+        onChange={(item) => setSelectedPin(item.value)}
+      />
+            
+            <Text style={styles.Topic}>
+                Max. Dry density (PCF):
+            </Text>
+            <TextInput style={styles.field1} placeholder='250001' placeholderTextColor={'#BDBDBD'}/>
+            <Text style={styles.Topic}>
+                Opt.Moisture(%):
+            </Text>
+            <TextInput style={styles.field1} placeholder='12.5' placeholderTextColor={'#BDBDBD'}/>
+            
         </View>
-        <View style={{marginTop:20, backgroundColor:'white', borderRadius:20, padding:20}}>
+                <View style={{marginTop:20, backgroundColor:'white', borderRadius:20, padding:20}}>
             <Text style={styles.Topic}>
                 General Location:
             </Text>
-            <View style={styles.field}>
-                <Text style={styles.heading}>Retention Pond Area</Text>
-            </View>
+            <TextInput style={styles.field1} placeholder='Retention Pond Area' placeholderTextColor={'#BDBDBD'}/>
+            <Text style={styles.Topic}>
+                Material Description:
+            </Text>
+            <TextInput style={styles.field1} placeholder='Description' placeholderTextColor={'#BDBDBD'}/>
         </View>
-        <View style={{flex:1, marginTop:20, backgroundColor:'white', borderRadius:20, paddingHorizontal:20, paddingTop:10, height:hp('36%') }} >
-           <ScrollView
-      style={{ height: hp('29%') }}
-      horizontal={true}
-      showsHorizontalScrollIndicator={false}
-    >
-        <View >
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10, justifyContent:'space-between' }}>
-        <Text style={styles.Topic}>
-          Test Result:
-        </Text>
-        <AddButton
-          title="AddMore"
-          icon={<AntDesign name="plus" size={hp('1.2%')} color="white" />}
-          onPress={() => {
-            setModalVisible1(true);
-            // your logic here
-          }}
-        />
-      </View>
+        <View style={{flex:1, marginTop:20, backgroundColor:'white', borderRadius:20, paddingHorizontal:20, paddingTop:10, height:hp('36%'), width:wp('90%'), alignItems:'center', justifyContent:'center'   }} >
+       <View style={{ 
+  flex: 1, 
+  marginTop: 20, 
+  backgroundColor: 'white', 
+  borderRadius: 20, 
+  paddingHorizontal: 20, 
+  paddingTop: 10, 
+  width: wp('90%')
+}}>
+  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10, justifyContent: 'space-between' }}>
+    <Text style={styles.Topic}>
+      Test Result:
+    </Text>
+    <AddButton
+      title="AddMore"
+      icon={<AntDesign name="plus" size={hp('1.2%')} color="white" />}
+      onPress={() => setModalVisible1(true)}
+    />
+  </View>
 
-    <View style={{ flex: 1, marginBottom: 20 }}>
   <FlatList
     data={data}
- 
+    keyExtractor={(item) => item.id.toString()}
     renderItem={({ item, index }) => (
       <TestReport
         index={index}
@@ -207,15 +244,18 @@ const UserReport = ({navigation}) => {
         Elev={item.Elev}
         Moist={item.Moist}
         Dens={item.Dens}
+        Compact={item.Compact}
+        Required={item.Required}
+        Status={item.Status}
       />
     )}
-    keyExtractor={(item) => item.id.toString()}
-    
+    nestedScrollEnabled={true}   // 🔑 allows scroll inside parent ScrollView
+    scrollEnabled={true}
+    showsVerticalScrollIndicator={true}
+    contentContainerStyle={{ paddingBottom: 20 }}
   />
 </View>
 
-      </View>
-    </ScrollView>
         </View>
       <View style={{ borderRadius:20, padding:20}}>
         <View style={{flexDirection:'row', justifyContent:'space-between'}}>
@@ -248,9 +288,9 @@ const UserReport = ({navigation}) => {
                 john657@gmail.com
             </Text>
         </View>
-        <View style={{flexDirection:'row', justifyContent:'space-between', marginBottom: 20}}>
-            <CustomButton name={'Save'} onPress={() => navigation.navigate('UserTasks')} />
-             <CustomButton name={'Submit to Lab'} onPress={() => setModalVisible(true)} />
+        <View style={{flexDirection:'row', justifyContent:'center', marginBottom: 20}}>
+            {/* <CustomButton name={'Save'} onPress={() => navigation.navigate('UserTasks')} /> */}
+             <CustomButton name={'Submit '} onPress={() => navigation.navigate('UserTasks')} />
             </View>
       </View>
     </ScrollView>
@@ -297,7 +337,7 @@ const UserReport = ({navigation}) => {
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.5)', }}>
                <View style={{marginTop:20, backgroundColor:'white', borderRadius:20, paddingHorizontal:20, paddingVertical:10}}>
                 <View style={{borderRadius:20, backgroundColor:'#F2F2F2', paddingHorizontal:20, paddingTop:10}}>
-                <InputbgWhite title={'Test'} placeholder={'01'}/>
+                {/* <InputbgWhite title={'Test'} placeholder={'01'}/> */}
                 <InputbgWhite title={'Location'} placeholder={'Retention Pond Area'}/>
                 <InputbgWhite title={'Moist(%)'} placeholder={'11.5'}/>
                 <InputbgWhite title={'Dry dens(PCF)'} placeholder={'11.5'}/>
@@ -355,8 +395,37 @@ const styles = StyleSheet.create({
     field:{
         backgroundColor:'#F2F2F2',
         borderRadius:20,
-        padding:20,
+        padding:15,
         marginTop:10,
         marginBottom:10,
-    }
+    },
+     field1:{
+        backgroundColor:'#F2F2F2',
+        borderRadius:20,
+        padding:10,
+        marginTop:10,
+        marginBottom:10,
+    },
+    dropdown: {
+    backgroundColor: '#F2F2F2',
+    borderRadius: 20,
+    paddingHorizontal: wp('4%'),
+    height: hp('5.5%'),
+    marginVertical:10
+  },
+  placeholder: {
+    color: '#BDBDBD',
+    fontSize: hp('1.5%'),
+    paddingLeft: 7,
+  },
+  selectedText: {
+    color: 'black',
+    fontSize: hp('1.5%'),
+    paddingLeft: 7,
+  },
+  itemText: {
+    color: 'black',
+    fontSize: hp('1.5%'),
+    paddingLeft: 7,
+  },
 })

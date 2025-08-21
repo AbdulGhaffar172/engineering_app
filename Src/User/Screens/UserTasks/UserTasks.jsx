@@ -13,7 +13,7 @@ const recentlyViewed = [
     id: '1',
     colors: ['#B8A1F5', '#E6DBFB', '#AE94F4'],
     image: require('../../../Asesst/yield.png'),
-    title: 'Inspection Welded',
+    title: 'field Desity Report',
     subtitle: 'New Task',
     containerColor: '#F8F3FF',
   },
@@ -21,8 +21,8 @@ const recentlyViewed = [
     id: '2',
     colors: ['#8EC7FC', '#D0E9FF', '#8EC7FC'],
     image: require('../../../Asesst/covers.png'),
-    title: 'Inspection Covers',
-    subtitle: 'Completed',
+    title: 'Sample Collection',
+    subtitle: 'New Task',
     containerColor: '#F1F8FF',
   },
   {
@@ -48,16 +48,16 @@ const allTasks = [
     id: '3',
     colors: ['#F8CC88', '#FFEED6', '#F8CC88'],
     image: require('../../../Asesst/LBR.png'),
-    title: 'Lab LBR',
-    subtitle: 'Cancel',
+    title: 'Field Density Report',
+    subtitle: 'New Task',
     containerColor: '#FFF5E7',
   },
   {
     id: '4',
     colors: ['#FA8B9F', '#FFDDEB', '#FA8B9F'],
     image: require('../../../Asesst/cpu.png'),
-    title: 'Lab CPU (Concrete)',
-    subtitle: 'Pending',
+    title: 'Sample Collection',
+    subtitle: 'New Task',
     containerColor: '#FFF3FC',
   },
   {
@@ -121,7 +121,7 @@ const UserTasks = ({ navigation }) => {
             {recentlyViewed.map((item) => (
             
               <ProjectList
-              onPress={() => navigation.navigate('UserTaskDetails')}
+              onPress={() => navigation.navigate('UserTaskDetails', { item })}
                 key={item.id}
                 colors={item.colors}
                 image={item.image}
@@ -145,13 +145,16 @@ const UserTasks = ({ navigation }) => {
               showsVerticalScrollIndicator={false}
               renderItem={({ item }) => (
                 <ProjectList
-                  onPress={() => navigation.navigate('UserTaskDetails')}
-                  colors={item.colors}
-                  image={item.image}
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  containerColor={item.containerColor}
-                />
+  onPress={() =>
+    navigation.navigate('UserTaskDetails', { item })
+  }
+  colors={item.colors}
+  image={item.image}
+  title={item.title}
+  subtitle={item.subtitle}
+  containerColor={item.containerColor}
+/>
+
               )}
             />
           </View>

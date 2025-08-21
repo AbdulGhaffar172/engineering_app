@@ -57,13 +57,15 @@ import Leaves from '../../Screens/Leaves/Leaves';
 import LeavesDetails from '../../Screens/LeavesDetails/LeavesDetails';
 import UserAddLeave from '../../User/Screens/UserAddLeave/UserAddLeave';
 import UserTasks from '../../User/Screens/UserTasks/UserTasks';
+import UserProctorGraphReport from '../../User/Screens/UserProctorGraphReport/UserProctorGraphReport';
+import UserProctorTestReport from '../../User/Screens/UserProctorTestReport/UserProctorTestReport';
 
 const Stack = createNativeStackNavigator();
 const StackNavigation = () => {
   return (
      <NavigationContainer>
           <Stack.Navigator screenOptions={{headerShown: false}} 
-          // initialRouteName='InvoiceDetails'
+          // initialRouteName='UserProctorGraphReport'
            >
            <Stack.Screen name="SplashScreen" component={SplashScreen} />
            <Stack.Screen name="LoginScreen" component={LoginScreen} />
@@ -119,6 +121,8 @@ const StackNavigation = () => {
             <Stack.Screen name="LeavesDetails" component={LeavesDetails} />
             <Stack.Screen name="UserAddLeave" component={UserAddLeave} />
             <Stack.Screen name="UserTasks" component={UserTasks} />
+           <Stack.Screen name='UserProctorGraphReport' component={UserProctorGraphReport} />
+           <Stack.Screen name='UserProctorTestReport' component={UserProctorTestReport} />
           </Stack.Navigator>
         </NavigationContainer>
   )

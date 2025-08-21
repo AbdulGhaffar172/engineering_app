@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, Image, TouchableOpacity, ScrollView, Modal, Pressable, TextInput } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -10,7 +10,9 @@ import StartButton from '../../../Components/StartButton';
 import Icon from 'react-native-vector-icons/Feather';import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
 import Plus from '../../../Components/Plus';
 
-const UserTaskDetails = ({navigation}) => {
+const UserTaskDetails = ({navigation, route}) => {
+  const { item } = route.params || {};
+
   const [chatModalVisible, setChatModalVisible] = useState(false);
   const [taskModalVisible, setTaskModalVisible] = useState(false);
   const [showDateTimeModal, setShowDateTimeModal] = useState(false);
@@ -78,7 +80,7 @@ const UserTaskDetails = ({navigation}) => {
           </View>
 
           <View style={styles.titleAndImageContainer}>
-            <Text style={styles.title}>Inspection Welded</Text>
+            <Text style={styles.title}>{item?.title}</Text>
             <Image source={require('../../../Asesst/boy.png')} style={styles.img} />
           </View>
 
@@ -157,7 +159,12 @@ const UserTaskDetails = ({navigation}) => {
           </View>
         </View>
 
-        <TouchableOpacity style={styles.startButton} onPress={() => setTaskModalVisible(true)}>
+        <TouchableOpacity style={styles.startButton} 
+        onPress={() => setTaskModalVisible(true)}
+        // onPress ={() => navigation.navigate('UserProctorGraphReport')}
+        // onPress ={() => navigation.navigate('UserProctorTestReport')}
+
+        >
           <Text style={styles.buttontext}>Start Task</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -207,7 +214,20 @@ const UserTaskDetails = ({navigation}) => {
                 <Entypo name="cross" size={14} color="black" />
               </TouchableOpacity>
             </View>
-            <StartButton title={'Start Now'} onPress={() => { setTaskModalVisible(false); navigation.navigate('UserReport')}} />
+            <StartButton 
+  title={'Start Now'} 
+  onPress={() => { 
+    setTaskModalVisible(false); 
+    if (item?.title === 'field Desity Report' || item?.title === 'Field Density Report') {
+      navigation.navigate('UserReport');
+    } else if (item?.title === 'Sample Collection') {
+      navigation.navigate('UserProctorTestReport');
+    } else {
+      navigation.navigate('UserReport');
+    }
+  }} 
+/>
+
             <StartButton title={'Add Manual Time'} onPress={() => { setTaskModalVisible(false); setShowDateTimeModal(true); }} />
           </Pressable>
         </Pressable>

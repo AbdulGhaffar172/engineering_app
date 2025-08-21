@@ -16,6 +16,7 @@ const UserFieldDensityReportForm = ({navigation}) => {
         {/* <StatusBar backgroundColor={'#F2F2F2'} barStyle={'dark-content'}/> */}
     <View style={{flex:1, paddingHorizontal:20, paddingTop:20}}>
         <HeaderwTitle title={'Field Density Report Form'}/>
+        
         <ScrollView style={{flexGrow:1 }} showsVerticalScrollIndicator={false}>
             
             <View style={{marginTop:20, backgroundColor:'white', borderRadius:20, padding:20}}>
