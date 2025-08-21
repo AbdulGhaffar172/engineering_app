@@ -1,160 +1,126 @@
-import { StyleSheet, Text, View, FlatList, ScrollView } from 'react-native'
-import React from 'react'
+import { StyleSheet, Text, View, FlatList, ScrollView, ActivityIndicator } from 'react-native';
+import React, { useState, useEffect } from 'react';
 import CustomHeader from '../../Components/CustomHeader';
 import ProjectList from '../../Components/ProjectList';
 import Plus from '../../Components/Plus';
 import { useNavigation } from '@react-navigation/native';
-import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import APIS from '../../lib/API';
 
-const recentlyViewed = [
-  {
-    id: '1',
-    colors: ['#B8A1F5', '#E6DBFB', '#AE94F4'],
-    image: require('../../Asesst/yield.png'),
-    title: 'Inspection Welded',
-    subtitle: 'New Task',
-    containerColor: '#F8F3FF',
-  },
-  {
-    id: '2',
-    colors: ['#8EC7FC', '#D0E9FF', '#8EC7FC'],
-    image: require('../../Asesst/covers.png'),
-    title: 'Inspection Covers',
-    subtitle: 'Completed',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '3',
-    colors: ['#F8CC88', '#FFEED6', '#F8CC88'],
-    image: require('../../Asesst/LBR.png'),
-    title: 'Lab LBR',
-    subtitle: 'Cancel',
-    containerColor: '#FFF5E7',
-  },
-  {
-    id: '4',
-    colors: ['#FA8B9F', '#FFDDEB', '#FA8B9F'],
-    image: require('../../Asesst/cpu.png'),
-    title: 'Lab CPU (Concrete)',
-    subtitle: 'Pending',
-    containerColor: '#FFF3FC',
-  }
-];
-
-const allTasks = [
-  {
-    id: '3',
-    colors: ['#F8CC88', '#FFEED6', '#F8CC88'],
-    image: require('../../Asesst/LBR.png'),
-    title: 'Lab LBR',
-    subtitle: 'Cancel',
-    containerColor: '#FFF5E7',
-  },
-  {
-    id: '4',
-    colors: ['#FA8B9F', '#FFDDEB', '#FA8B9F'],
-    image: require('../../Asesst/cpu.png'),
-    title: 'Lab CPU (Concrete)',
-    subtitle: 'Pending',
-    containerColor: '#FFF3FC',
-  },
-  {
-    id: '5',
-    colors: ['#8EC7FC', '#D0E9FF', '#8EC7FC'],
-    image: require('../../Asesst/Permeability.png'),
-    title: 'Lab Permeability',
-    subtitle: 'In progress',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '6',
-    colors: ['#B8A1F5', '#E6DBFB', '#C6A6F2'],
-    image: require('../../Asesst/yield.png'),
-    title: 'Inspection Welded',
-    subtitle: 'New Task',
-    containerColor: '#F8F3FF',
-  },
-  {
-    id: '7',
-    colors: ['#8EC7FC', '#D0E9FF', '#8EC7FC'],
-    image: require('../../Asesst/covers.png'),
-    title: 'Inspection Covers',
-    subtitle: 'Completed',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '8',
-    colors: ['#FA8B9F', '#FFDDEB', '#FA8B9F'],
-    image: require('../../Asesst/cpu.png'),
-    title: 'Lab CPU (Concrete)',
-    subtitle: 'Pending',
-    containerColor: '#FFF3FC',
-  }
-];
 const Projects = () => {
   const navigation = useNavigation();
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const GetProjects = async () => {
+    try {
+      const response = await fetch(APIS.projects, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+
+      const result = await response.json();
+      console.warn("✅ API Response:", result);
+
+      if (result?.data) {
+        setProjects(result.data); 
+      } else {
+        setProjects([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching projects:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetProjects();
+  }, []);
+
+  const recentlyViewed = projects.slice(0, 5); // ✅ only 5 items
+
   return (
-    <View style={{ flex: 1,
-    // paddingHorizontal:20,
-    paddingHorizontal: wp('5%'),
-    // paddingVertical:20,
-    paddingVertical: hp('2.5%')
+    <View style={{
+      flex: 1,
+      paddingHorizontal: wp('5%'),
+      paddingVertical: hp('2.5%')
     }}>
       <CustomHeader />
+
       <View style={styles.container}>
         <View style={styles.textContainer}>
           <Text style={styles.text}>Projects List</Text>
           <Text style={styles.text1}>Recently Viewed</Text>
 
+          {/* Recently Viewed */}
           <View style={{ marginTop: 10 }}>
-            <ScrollView style={{
-              // height:150,
-            height: hp('18.54%'),
+            {loading ? (
+              <ActivityIndicator size="small" color="#7B61FF" style={{ marginVertical: 20 }} />
+            ) : (
+              <ScrollView
+                style={{ height: hp('18.54%') }}
+                showsVerticalScrollIndicator={false}
+              >
+                {recentlyViewed.map((item) => (
+                  <ProjectList
+                    onPress={() => navigation.navigate('ProjectDetails', { project: item })}
+                    key={item.id}
+                    colors={item.colors || ['#B8A1F5', '#E6DBFB']} 
+                    image={item.image_url || require('../../Asesst/LBR.png')}
+                    title={item.title}
+                    subtitle={item.description || "N/A"}
+                    containerColor={item.containerColor || "#F8F3FF"}
+                  />
+                ))}
+              </ScrollView>
+            )}
 
-            }} showsVerticalScrollIndicator={false}>
-            {recentlyViewed.map((item) => (
-              <ProjectList
-                onPress={() => navigation.navigate('ProjectDetails')}
-                key={item.id}
-                colors={item.colors}
-                image={item.image}
-                title={item.title}
-                subtitle={item.subtitle}
-                containerColor={item.containerColor}
-              />
-            ))}
-            </ScrollView>
-            <Text style={{marginBottom:15, color:'black', fontFamily: 'Manrope', 
-              fontSize: wp('3.1%') , marginTop:5
-              }}>All Projects</Text>
-            <ScrollView style={{
-              // height:300,
-              height: hp('37%'),
-              
-            }} showsVerticalScrollIndicator={false}>
-            <FlatList
-              data={allTasks}
-              keyExtractor={(item) => item.id}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => (
-                <ProjectList
-                  onPress={() => navigation.navigate('ProjectDetails')}
-                  key={item.id}
-                  colors={item.colors}
-                  image={item.image}
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  containerColor={item.containerColor}
+            {/* All Projects */}
+            <Text style={{
+              marginBottom: 15,
+              color: 'black',
+              fontFamily: 'Manrope',
+              fontSize: wp('3.1%'),
+              marginTop: 5
+            }}>
+              All Projects
+            </Text>
+
+            {loading ? (
+              <ActivityIndicator size="large" color="#7B61FF" style={{ marginVertical: 20 }} />
+            ) : (
+              <ScrollView
+                style={{ height: hp('37%') }}
+                showsVerticalScrollIndicator={false}
+              >
+                <FlatList
+                  data={projects}
+                  keyExtractor={(item) => item.id.toString()}
+                  showsVerticalScrollIndicator={false}
+                  renderItem={({ item }) => (
+                    <ProjectList
+                      onPress={() => navigation.navigate('ProjectDetails', { project: item })}
+                      colors={item.colors || ['#8EC7FC', '#D0E9FF']}
+                      image={item.image_url || require('../../Asesst/covers.png')}
+                      title={item.title}
+                      subtitle={item.description || "N/A"}
+                      containerColor={item.containerColor || "#F1F8FF"}
+                    />
+                  )}
                 />
-              )}
-            />
-            </ScrollView>
+              </ScrollView>
+            )}
           </View>
         </View>
       </View>
+
       <View style={styles.pluscontainer}>
-          <Plus onPress={() => navigation.navigate('CreateProject')}/>
-        </View>
+        <Plus onPress={() => navigation.navigate('CreateProject')} />
+      </View>
     </View>
   );
 };

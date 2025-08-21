@@ -1,149 +1,113 @@
-import { StyleSheet, Text, TextInput, View, ScrollView, FlatList, TouchableOpacity } from 'react-native'
-import React from 'react'
+import { 
+  StyleSheet, 
+  Text, 
+  TextInput, 
+  View, 
+  FlatList, 
+  TouchableOpacity, 
+  ActivityIndicator // ✅ import
+} from 'react-native';
+import React, { useState, useEffect } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import HeaderwTitle from '../../Components/HeaderwTitle';
 import CompaniesList from '../../Components/CompaniesList';
-const recentlyViewed = [
-  {
-    id: '1',
-    colors: ['#B8A1F5', '#AE94F4'],
-    image: require('../../Asesst/resource1.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#F8F3FF',
-    projectcount: '2'
-  },
-  {
-    id: '2',
-    colors: ['#8EC7FC', '#8EC7FC'],
-    image: require('../../Asesst/resource2.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#F1F8FF',
-    projectcount: '2'
-  },
-  {
-    id: '3',
-    colors: ['#F8CC88','#F8CC88'],
-    image: require('../../Asesst/resource3.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#FFF5E7',
-    projectcount: '2'
-  },
-  {
-    id: '4',
-    colors: ['#FA8B9F',  '#FA8B9F'],
-    image: require('../../Asesst/resource4.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#FFF3FC',
-    projectcount: '2'
-  },
-  {
-    id: '5',
-    colors: ['#8EC7FC', '#8EC7FC'],
-    image: require('../../Asesst/resource5.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#F1F8FF',
-    projectcount: '2'
-  },
-  {
-    id: '6',
-    colors: ['#B8A1F5', '#AE94F4'],
-    image: require('../../Asesst/resource1.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#F8F3FF',
-    projectcount: '2'
-  },
-  {
-    id: '7',
-    colors: ['#8EC7FC', '#8EC7FC'],
-    image: require('../../Asesst/resource2.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#F1F8FF',
-    projectcount: '2'
-  },
-  {
-    id: '8',
-    colors: ['#B8A1F5', '#AE94F4'],
-    image: require('../../Asesst/resource3.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#F8F3FF',
-    projectcount: '2'
-  },
-  {
-    id: '9',
-    colors: ['#8EC7FC', '#8EC7FC'],
-    image: require('../../Asesst/resource4.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#F1F8FF',
-    projectcount: '2'
-  },
-  {
-    id: '10',
-    colors: ['#B8A1F5', '#AE94F4'],
-    image: require('../../Asesst/resource5.png'),
-    title: 'Deatrick Engineering Association',
-    subtitle: 'A NADIC Company',
-    containerColor: '#F8F3FF',
-    projectcount: '2'
-  }
+import Plus from '../../Components/Plus';
+import APIS from '../../lib/API';
 
-];
+const Companies = ({ navigation }) => {
+  const [companies, setCompanies] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-const Companies = ({navigation}) => {
+  const GetCompanies = async () => {
+    try {
+      const response = await fetch(APIS.companies, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`, 
+          Accept: "application/json",
+        },
+      });
+
+      const result = await response.json();
+      console.warn("✅ API Response:", result);
+
+      if (result?.data) {
+        setCompanies(result.data); 
+      } else {
+        setCompanies([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching companies:", error);
+      setCompanies([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetCompanies();
+  }, []);
+
   return (
-    <View style={{ flex: 1,
-    // paddingHorizontal:20,
-    paddingHorizontal: wp('5%'),
-    // paddingVertical:20,
-    paddingVertical: hp('2.5%')
+    <View style={{
+      flex: 1,
+      paddingHorizontal: wp('5%'),
+      paddingVertical: hp('2.5%'),
     }}>
       <HeaderwTitle title="Companies list" />
+
+      {/* 🔍 Search bar */}
       <View style={styles.searchcontainer}>
-      <TextInput  placeholder='Search' placeholderTextColor={'#00000080'} style={styles.searchfield}/>
-      <TouchableOpacity style={styles.searchicon}>
-      <AntDesign name="search1" size={20} color="black" />
-      </TouchableOpacity>
+        <TextInput  
+          placeholder='Search' 
+          placeholderTextColor={'#00000080'} 
+          style={styles.searchfield}
+        />
+        <TouchableOpacity style={styles.searchicon}>
+          <AntDesign name="search1" size={20} color="black" />
+        </TouchableOpacity>
       </View>
+
       <View style={styles.container}>
-        
-        <View style={{
-              // height:300,
-              height: hp('65%'),
-              
-            }} >
+        <View style={{ height: hp('65%'), justifyContent: "center" }}>
+          {loading ? (
+            <ActivityIndicator size="large" color="#6C63FF" />  
+          ) : (
             <FlatList
-              data={recentlyViewed}
-              keyExtractor={(item) => item.id}
+              data={companies}
+              keyExtractor={(item, index) => item.id?.toString() || index.toString()}
               showsVerticalScrollIndicator={false}
               renderItem={({ item }) => (
                 <CompaniesList
                   onPress={() => navigation.navigate('CompanyProjects')}
-                  key={item.id}
-                  colors={item.colors}
-                  image={item.image}
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  Projectcount={item.projectcount}
-                  containerColor={item.containerColor}
+                  colors={item.colors || ['#B8A1F5', '#AE94F4']} 
+                  image={item.image_url || require('../../Asesst/resource1.png')} 
+                  title={item.name || item.title} 
+                  subtitle={item.registration_no || "N/A"}
+                  Projectcount={item.projectcount || '0'}
+                  containerColor={item.containerColor || '#F8F3FF'}
                 />
               )}
+              ListEmptyComponent={
+                <Text style={{ textAlign: 'center', marginTop: 20 }}>
+                  No companies found
+                </Text>
+              }
             />
-            </View>
+          )}
         </View>
-        </View>
+      </View>
+
+      {/* ➕ Add company button */}
+      <View style={{ alignSelf: 'flex-end' }}>
+        <Plus onPress={() => navigation.navigate('CreateCompany')} />
+      </View>
+    </View>
   )
 }
 
-export default Companies
+export default Companies;
 
 const styles = StyleSheet.create({
     container: {

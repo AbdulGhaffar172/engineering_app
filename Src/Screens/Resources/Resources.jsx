@@ -7,170 +7,126 @@ import {
   Modal,
   TextInput,
   Image,
-} from 'react-native';
-import React, { useState } from 'react';
-import AntDesign from 'react-native-vector-icons/AntDesign';
-import Entypo from 'react-native-vector-icons/Entypo';
-import HeaderwTitle from '../../Components/HeaderwTitle';
-import ResourcesList from '../../Components/ResourcesList';
+  Alert,
+  ActivityIndicator
+} from "react-native";
+import React, { useState, useEffect } from "react";
+import AntDesign from "react-native-vector-icons/AntDesign";
+import Entypo from "react-native-vector-icons/Entypo";
+import HeaderwTitle from "../../Components/HeaderwTitle";
+import ResourcesList from "../../Components/ResourcesList";
+import APIS from "../../lib/API"; // ✅ Import API
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
-
-const allResources = [
-  {
-    id: '1',
-    colors: ['#FA8B9F', '#FA8B9F'],
-    image: require('../../Asesst/resource1.png'),
-    title: 'Jack',
-    subtitle: 'Civil Engineer',
-    containerColor: '#FFF3FC',
-  },
-  {
-    id: '2',
-    colors: ['#8EC7FC', '#8EC7FC'],
-    image: require('../../Asesst/resource2.png'),
-    title: 'Teddy',
-    subtitle: 'Welder',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '3',
-    colors: ['#8EC7FC', '#8EC7FC'],
-    image: require('../../Asesst/resource3.png'),
-    title: 'Alexander',
-    subtitle: 'Plumber',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '4',
-    colors: ['#F8CC88', '#F8CC88'],
-    image: require('../../Asesst/resource4.png'),
-    title: 'Edward',
-    subtitle: 'AC Cleaner',
-    containerColor: '#FFF5E7',
-  },
-];
-
 const Resources = ({ navigation }) => {
-  const [resources, setResources] = useState(allResources.slice(0, 3)); // Show initial 3
+  const [resources, setResources] = useState([]); 
   const [modalVisible2, setModalVisible2] = useState(false);
   const [selected, setSelected] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const handleAddResource = () => {
-    if (selected && !resources.find(r => r.id === selected.id)) {
-      setResources([...resources, selected]);
+  // ✅ Fetch resources
+  const GetResource = async () => {
+    try {
+      const response = await fetch(APIS.resources, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+
+      const result = await response.json();
+      console.warn("✅ API Response:", result);
+
+      if (result?.data) {
+        setResources(result.data);
+      } else {
+        setResources([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching resources:", error);
+    } finally {
+      setLoading(false);
     }
-    setModalVisible2(false);
-    setSelected(null);
+  };
+
+  useEffect(() => {
+    GetResource();
+  }, []);
+
+  // ✅ Delete API call
+  const handleDeleteResource = async (item) => {
+    try {
+      const response = await fetch(`${APIS.resources}/${item.slug}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+
+      const result = await response.json();
+      console.warn("✅ Delete Response:", result);
+
+      if (response.ok) {
+        // Alert.alert("Success", `${item.name} deleted successfully`);
+        setResources((prev) => prev.filter((r) => r.id !== item.id)); // remove from list instantly
+      } else {
+        Alert.alert("Error", result.message || "Failed to delete resource");
+      }
+    } catch (error) {
+      console.warn("❌ Error deleting resource:", error);
+      Alert.alert("Error", "Something went wrong while deleting");
+    }
   };
 
   return (
     <View style={{ flex: 1, padding: 20 }}>
-      <HeaderwTitle title={'Resources list'} />
+      <HeaderwTitle title={"Resources list"} />
       <View style={styles.container}>
         <View style={styles.textContainer}>
           <Text style={styles.text}>Resources</Text>
           <TouchableOpacity
             style={styles.button}
-            onPress={() => navigation.navigate('AddNewResource')}
+            onPress={() => navigation.navigate("AddNewResource")}
           >
             <AntDesign name="plus" size={10} color="white" />
             <Text style={styles.text1}>Add New</Text>
           </TouchableOpacity>
         </View>
-        <FlatList
-          data={resources}
-          keyExtractor={item => item.id}
-          showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => (
-            <ResourcesList
-              onPress={() => navigation.navigate('Resource')}
-              colors={item.colors}
-              image={item.image}
-              title={item.title}
-              subtitle={item.subtitle}
-              containerColor={item.containerColor}
-              onEdit={() => console.log('Edit')}
-              onDelete={() =>
-                setResources(resources.filter(r => r.id !== item.id))
-              }
-            />
-          )}
-        />
+
+        {loading ? (
+          <View style={{flex:1, justifyContent:'center', alignItems:'center'}}>
+          <ActivityIndicator size='large' color='#8EC7FC'/>
+          </View>
+        ) : (
+          <FlatList
+            data={resources}
+            keyExtractor={(item) => item.id.toString()}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => (
+              <ResourcesList
+                onPress={() => navigation.navigate("Resource", { resource: item })}
+                colors={item.colors || ["#8EC7FC", "#8EC7FC"]}
+                image={item.image_url}
+                title={ item.name}
+                subtitle={item.extra_attributes?.designation || "N/A"}
+                containerColor={item.containerColor || "#F1F8FF"}
+                onEdit={() => navigation.navigate("AddNewResource", { resource: item })}
+                onDelete={() =>
+                  handleDeleteResource(item)
+                }
+              />
+            )}
+            ListEmptyComponent={
+              <Text style={{ textAlign: "center", marginTop: 20 }}>
+                No resources found
+              </Text>
+            }
+          />
+        )}
       </View>
 
-      {/* Modal to Add Resource */}
-      <Modal
-        visible={modalVisible2}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setModalVisible2(false)}
-      >
-        <View style={styles.modalWrapper}>
-          <View style={styles.modalContent1}>
-            <View style={styles.modalHeader}>
-              <TouchableOpacity
-                onPress={() => setModalVisible2(false)}
-                style={styles.iconButton}
-              >
-                <AntDesign name="arrowleft" size={15} color="black" />
-              </TouchableOpacity>
-              <Text style={styles.modalTitle}>Add Resources</Text>
-              <TouchableOpacity style={styles.iconButton} onPress={() => setModalVisible2(false)}>
-                <Text style={styles.skipText}>Skip</Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.searchSection}>
-              <TextInput
-                placeholder="Search here"
-                placeholderTextColor="#00000080"
-                style={styles.searchInput}
-              />
-              <TouchableOpacity style={styles.iconButton}>
-                <AntDesign name="search1" size={15} color="black" />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.iconButton}>
-                <Entypo name="dots-three-vertical" size={15} color="black" />
-              </TouchableOpacity>
-            </View>
-
-            <FlatList
-              data={allResources}
-              keyExtractor={item => item.id}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={[
-                    styles.selectItem,
-                    selected?.id === item.id && styles.selectedItem,
-                  ]}
-                  onPress={() => setSelected(item)}
-                >
-                  <Image source={item.image} style={styles.resourceImage} />
-                  <View>
-                    <Text style={styles.selectText}>{item.title}</Text>
-                    <Text style={styles.selectSub}>{item.subtitle}</Text>
-                  </View>
-                </TouchableOpacity>
-              )}
-            />
-
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={styles.closeButton}
-                onPress={() => setModalVisible2(false)}
-              >
-                <Text style={styles.closeButtonText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.closeButton}
-                onPress={handleAddResource}
-              >
-                <Text style={styles.closeButtonText}>Save</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+     
     </View>
   );
 };

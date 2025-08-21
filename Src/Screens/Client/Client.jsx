@@ -2,137 +2,101 @@ import {
   FlatList,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
-  ScrollView,
-} from 'react-native';
-import React from 'react';
-import HeaderwTitle from '../../Components/HeaderwTitle';
-import ClientComponent from '../../Components/ClientComponent';
+  ActivityIndicator, // ✅ import
+} from "react-native";
+import React, { useEffect, useState } from "react";
+import HeaderwTitle from "../../Components/HeaderwTitle";
+import ClientComponent from "../../Components/ClientComponent";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Plus from '../../Components/Plus';
+} from "react-native-responsive-screen";
+import Plus from "../../Components/Plus";
+import APIS from "../../lib/API";
 
-const recentlyViewed = [
-  {
-    id: '1',
-    colors: ['#B8A1F5', '#AE94F4'],
-    image: require('../../Asesst/resource1.png'),
-    title: 'Jacob',
-    ranktitle: 'Lab inspection',
-    subtitle: '221B Baker Street, London',
-    containerColor: '#F8F3FF',
-  },
-  {
-    id: '2',
-    colors: ['#8EC7FC', '#8EC7FC'],
-    image: require('../../Asesst/resource2.png'),
-    title: 'Jacob',
-    ranktitle: 'Lab inspection',
-    subtitle: '221B Baker Street, London',
-    containerColor: '#F1F8FF',
-  },
+const Client = ({ navigation }) => {
+  const [clients, setClients] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  {
-    id: '4',
-    colors: ['#F8CC88', '#F8CC88'],
-    image: require('../../Asesst/resource4.png'),
-    title: 'Jacob',
-    ranktitle: 'Lab inspection',
-    subtitle: '221B Baker Street, London',
-    containerColor: '#FFF5E7',
-  },
-  {
-    id: '5',
-    colors: ['#FA8B9F', '#FA8B9F'],
-    image: require('../../Asesst/resource5.png'),
-    title: 'Jacob',
-    ranktitle: 'Lab inspection',
-    subtitle: '221B Baker Street, London',
-    containerColor: '#FFF3FC',
-  },
-  {
-    id: '6',
-    colors: ['#8EC7FC', '#8EC7FC'],
-    image: require('../../Asesst/resource2.png'),
-    title: 'Jacob',
-    ranktitle: 'Lab inspection',
-    subtitle: '221B Baker Street, London',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '7',
-    colors: ['#B8A1F5', '#AE94F4'],
-    image: require('../../Asesst/resource1.png'),
-    title: 'Jacob',
-    ranktitle: 'Lab inspection',
-    subtitle: '221B Baker Street, London',
-    containerColor: '#F8F3FF',
-  },
+  const GetClient = async () => {
+    try {
+      const response = await fetch(APIS.clients, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
 
-  {
-    id: '8',
-    colors: ['#8EC7FC', '#8EC7FC'],
-    image: require('../../Asesst/resource5.png'),
-    title: 'Jacob',
-    ranktitle: 'Lab inspection',
-    subtitle: '221B Baker Street, London',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '9',
-    colors: ['#B8A1F5', '#AE94F4'],
-    image: require('../../Asesst/resource1.png'),
-    title: 'Jacob',
-    ranktitle: 'Lab inspection',
-    subtitle: '221B Baker Street, London',
-    containerColor: '#F8F3FF',
-  },
-];
+      const result = await response.json();
+      console.warn("✅ API Response:", result);
 
-const Client = ({navigation}) => {
+      if (result?.data) {
+        setClients(result.data);
+      } else {
+        setClients([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching clients:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetClient();
+  }, []);
+
   return (
-    <View style={{flex: 1, padding: 20}}>
-      <HeaderwTitle title={'Client List'} />
+    <View style={{ flex: 1, padding: 20 }}>
+      <HeaderwTitle title={"Client List"} />
+
       <View style={styles.container}>
         <View style={styles.textContainer}>
           <Text style={styles.text}>Clients List</Text>
         </View>
-        <View
-          style={{
-            // height:'95%',
-            height: hp('74%'),
-          }}>
-          <FlatList
-            data={recentlyViewed}
-            keyExtractor={item => item.id}
-            showsVerticalScrollIndicator={false}
-            renderItem={({item}) => (
-              <ClientComponent
-                onPress={() => navigation.navigate('ClientDetails')}
-                colors={item.colors}
-                image={item.image}
-                title={item.title}
-                ranktitle={item.ranktitle}
-                subtitle={item.subtitle}
-                containerColor={item.containerColor}
-              />
-            )}
-          />
-          {/* <ClientComponent /> */}
+
+        <View style={{ height: hp("74%"), justifyContent: "center" }}>
+          {loading ? (
+            <ActivityIndicator size="large" color="#AE94F4" /> // ✅ spinner instead of text
+          ) : (
+            <FlatList
+              data={clients}
+              keyExtractor={(item) => item.id.toString()}
+              showsVerticalScrollIndicator={false}
+              renderItem={({ item }) => (
+                <ClientComponent
+                  onPress={() =>
+                    navigation.navigate("ClientDetails", { client: item })
+                  }
+                  colors={["#B8A1F5", "#AE94F4"]}
+                  image={item.image_url}
+                  title={item.name}
+                  ranktitle={item.extra_attributes?.designation || "N/A"}
+                  subtitle={item.address}
+                  containerColor={"#F8F3FF"}
+                />
+              )}
+              ListEmptyComponent={
+                <Text style={{ textAlign: "center", marginTop: 20 }}>
+                  No clients found
+                </Text>
+              }
+            />
+          )}
         </View>
       </View>
-      <View style={{alignSelf:'flex-end'}}>
-        <Plus onPress={()=> navigation.navigate('CreateClient')}/>
+
+      <View style={{ alignSelf: "flex-end" }}>
+        <Plus onPress={() => navigation.navigate("CreateClient")} />
       </View>
-      
     </View>
   );
 };
 
 export default Client;
+
 
 const styles = StyleSheet.create({
   container: {
@@ -161,22 +125,5 @@ const styles = StyleSheet.create({
     color: 'black',
     fontFamily: 'Manrope',
   },
-  // button:{
-  //   width: '22%',
-  //   width: wp('22%'),
-  //   height: 20,
-  //   flexDirection: 'row',
-  //   paddingHorizontal: 5,
-  //   paddingVertical:3,
-  //   alignItems: 'center',
-  //   backgroundColor: '#7CAABB',
-  //   borderRadius: 5
-  // },
-  // text1: {
-  //   fontWeight: '500',
-  //   fontSize: 10,
-  //   color: 'white',
-  //   marginLeft: 5,
-  //   fontFamily: 'Manrope',
-  // }
+  
 });

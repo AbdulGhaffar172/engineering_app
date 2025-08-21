@@ -77,5 +77,6 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: 'black',
     fontFamily: 'Manrope',
+    width: wp('50%')
   },
 });

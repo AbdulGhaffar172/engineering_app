@@ -7,13 +7,16 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-} from 'react-native';
-import React, { useRef, useState } from 'react';
-import AddButton from '../../Components/AddButton';
-import AntDesign from 'react-native-vector-icons/AntDesign';
-import { Dropdown } from 'react-native-element-dropdown';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+} from "react-native";
+import React, { useRef, useState, useEffect } from "react";
+import AddButton from "../../Components/AddButton";
+import AntDesign from "react-native-vector-icons/AntDesign";
+import { Dropdown } from "react-native-element-dropdown";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from "react-native-responsive-screen";
 
 const local_data = [
   { id: 1, label: 'Chief Engineer' },
@@ -23,16 +26,22 @@ const local_data = [
   { id: 5, label: 'Project Engineer' },
 ];
 
-const FieldServices = () => {
+const FieldServices = ({ onChangeEntries }) => {
   const [entries, setEntries] = useState([{ service: null, unit: '', rate: '' }]);
   const scrollRef = useRef();
+
+  // ✅ Notify parent when entries change
+  useEffect(() => {
+    if (onChangeEntries) {
+      onChangeEntries(entries);
+    }
+  }, [entries]);
 
   const handleAddEntry = () => {
     const updated = [...entries, { service: null, unit: '', rate: '' }];
     setEntries(updated);
-    console.log('New entry added:', updated);
 
-    // Scroll to bottom after delay
+    // Auto-scroll after new entry
     setTimeout(() => {
       scrollRef.current?.scrollToEnd({ animated: true });
     }, 300);
@@ -47,7 +56,7 @@ const FieldServices = () => {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <AddButton
         title="Add More"
@@ -56,19 +65,18 @@ const FieldServices = () => {
       />
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={{ 
-           // paddingBottom: 50 ,
-                    paddingBottom:hp('5.6%'),
-
-         }}
+        contentContainerStyle={{ paddingBottom: hp("5.6%") }}
         showsVerticalScrollIndicator={false}
-        key={entries.length} // helps force rerender if needed
+        key={entries.length}
       >
         {entries.map((entry, index) => (
           <View style={styles.dropdownWrapper} key={index}>
             {/* Service */}
             <View style={styles.labelRow}>
-              <Image source={require('../../Asesst/Service.png')} style={styles.icon} />
+              <Image
+                source={require("../../Asesst/Service.png")}
+                style={styles.icon}
+              />
               <Text style={styles.label}>Service</Text>
             </View>
             <Dropdown
@@ -77,37 +85,47 @@ const FieldServices = () => {
               selectedTextStyle={styles.selectedTextStyle}
               placeholderStyle={styles.placeholderStyle}
               itemContainerStyle={styles.itemContainerStyle}
-              showsVerticalScrollIndicator={false}
               itemTextStyle={styles.itemTextStyle}
+              showsVerticalScrollIndicator={false}
               renderRightIcon={() => (
-                <MaterialCommunityIcons name="chevron-down" size={20} color="#000" style={styles.iconStyle} />
+                <MaterialCommunityIcons
+                  name="chevron-down"
+                  size={20}
+                  color="#000"
+                  style={styles.iconStyle}
+                />
               )}
               data={local_data}
-              // maxHeight={150}
-              maxHeight={hp('25%')}
+              maxHeight={hp("25%")}
               labelField="label"
               valueField="id"
               placeholder="Select Service"
-              value={local_data.find(item => item.label === entry.service)?.id}
-              onChange={item => handleUpdateEntry(index, 'service', item.label)}
+              value={local_data.find((item) => item.label === entry.service)?.id}
+              onChange={item => handleUpdateEntry(index, 'service_id', item.id)}
             />
 
             {/* Unit */}
             <View style={styles.labelRow}>
-              <Image source={require('../../Asesst/Unit.png')} style={styles.icon} />
+              <Image
+                source={require("../../Asesst/Unit.png")}
+                style={styles.icon}
+              />
               <Text style={styles.label}>Unit</Text>
             </View>
             <TextInput
-              placeholder="e.g. 1hr"
+              placeholder="e.g. 1"
               placeholderTextColor="#00000080"
               style={styles.input}
               value={entry.unit}
-              onChangeText={text => handleUpdateEntry(index, 'unit', text)}
+              onChangeText={(text) => handleUpdateEntry(index, "unit", text)}
             />
 
             {/* Rate */}
             <View style={styles.labelRow}>
-              <Image source={require('../../Asesst/Cost.png')} style={styles.icon} />
+              <Image
+                source={require("../../Asesst/Cost.png")}
+                style={styles.icon}
+              />
               <Text style={styles.label}>Rate</Text>
             </View>
             <TextInput
@@ -115,7 +133,7 @@ const FieldServices = () => {
               placeholderTextColor="#00000080"
               style={styles.input}
               value={entry.rate}
-              onChangeText={text => handleUpdateEntry(index, 'rate', text)}
+              onChangeText={(text) => handleUpdateEntry(index, "rate", text)}
               keyboardType="numeric"
             />
           </View>
@@ -205,7 +223,7 @@ const styles = StyleSheet.create({
   },
   input: {
     // width: '100%',
-    width: wp('61%'),
+    width: wp('71%'),
     // height: 40,
     height: hp('5%'),
     backgroundColor: 'white',

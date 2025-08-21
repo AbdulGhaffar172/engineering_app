@@ -1,19 +1,18 @@
 import { Image, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import React, { useState } from 'react';
+import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import AntDesign from 'react-native-vector-icons/AntDesign'; // You need to install this if not already
-import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
-const AddResources = ({ colors, image, title, subtitle, containerColor }) => {
-  const [checked, setChecked] = useState(false);
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
-  const toggleCheckbox = () => {
-    setChecked(!checked);
-  };
-
+const AddResources = ({ colors, image, title, subtitle, containerColor, checked, onToggle }) => {
   return (
     <View style={styles.wrapper}>
       {/* Custom Checkbox */}
-      <TouchableOpacity activeOpacity={0.7} onPress={toggleCheckbox} style={styles.checkboxContainer}>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={onToggle}
+        style={styles.checkboxContainer}
+      >
         <View style={styles.checkboxOuter}>
           {checked && (
             <View style={styles.checkboxInner}>
@@ -21,28 +20,27 @@ const AddResources = ({ colors, image, title, subtitle, containerColor }) => {
             </View>
           )}
         </View>
-     
 
-      {/* Info Container */}
-      <View style={[styles.container, { backgroundColor: containerColor }]}>
-        <View style={styles.innercontainer}>
-          <LinearGradient colors={colors} style={styles.card}>
-            <Image source={image} style={styles.img} />
-          </LinearGradient>
+        {/* Info Container */}
+        <View style={[styles.container, { backgroundColor: containerColor }]}>
+          <View style={styles.innercontainer}>
+            <LinearGradient colors={colors} style={styles.card}>
+              <Image source={image} style={styles.img} />
+            </LinearGradient>
 
-          <View style={styles.textcontainer}>
-            <Text style={styles.text1}>{title}</Text>
-            <Text style={styles.text2}>{subtitle}</Text>
+            <View style={styles.textcontainer}>
+              <Text style={styles.text1}>{title}</Text>
+              <Text style={styles.text2}>{subtitle}</Text>
+            </View>
           </View>
         </View>
-      </View>
       </TouchableOpacity>
     </View>
-  
   );
 };
 
 export default AddResources;
+
 
 const styles = StyleSheet.create({
   wrapper: {

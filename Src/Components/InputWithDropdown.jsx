@@ -4,20 +4,17 @@ import { Dropdown } from 'react-native-element-dropdown';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
-const InputWithDropdown = ({icon, title, item, placeholder}) => {
-  const [value, setValue] = useState(null);
-
-  const items = item;
+const InputWithDropdown = ({ icon, title, item, placeholder, onSelect }) => {
+  const [selected, setSelected] = useState(null); // store full object
 
   return (
     <View style={{ marginTop: 10 }}>
-       <View style={{flexDirection:'row', alignItems:'center'}}>
-          {icon}
-            <Text style={{
-              // fontSize:14,
-              fontSize: hp('1.75%'),
-               fontWeight:'500',  color:'black', fontFamily: 'Manrope', marginLeft:10}}>{title}:</Text>
-            </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {icon}
+        <Text style={styles.labelText}>
+          {title}:
+        </Text>
+      </View>
 
       <Dropdown
         style={styles.dropdown}
@@ -27,14 +24,17 @@ const InputWithDropdown = ({icon, title, item, placeholder}) => {
         itemContainerStyle={styles.itemContainerStyle}
         itemTextStyle={styles.itemTextStyle}
         showsVerticalScrollIndicator={false}
-        data={items}
+        data={item}
         maxHeight={hp('20%')}
-        labelField="label"
-        valueField="value"
+        labelField="label"   // what is shown in dropdown
+        valueField="id"      // unique identifier
         placeholder={placeholder}
-        value={value}
-        onChange={(item) => {
-          setValue(item.value);
+        value={selected?.id} // show selected item
+        onChange={(selectedItem) => {
+          setSelected(selectedItem); // store full object
+          if (onSelect) {
+            onSelect(selectedItem);  // ✅ return full object with id, label, value
+          }
         }}
         renderRightIcon={() => (
           <MaterialIcons name="arrow-drop-down" size={24} color="black" />
@@ -77,10 +77,7 @@ const styles = StyleSheet.create({
     color: '#00000080',
     fontFamily: 'Manrope',
   },
-  itemContainerStyle: {
-    // paddingVertical: hp('0.3%'),
-    // paddingHorizontal: wp('4%'),
-  },
+  itemContainerStyle: {},
   itemTextStyle: {
     color: 'black',
     fontSize: hp('1.5%'),
