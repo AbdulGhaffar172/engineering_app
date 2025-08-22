@@ -35,33 +35,13 @@ const CreateClient = ({ navigation }) => {
 
   const Clients = async () => {
   try {
-    // ✅ Validation
-    if (!title.trim()) {
-      return Alert.alert("Validation Error", "Please enter client name");
-    }
-    if (!phone.trim()) {
-      return Alert.alert("Validation Error", "Please enter phone number");
-    }
-    if (!email.trim()) {
-      return Alert.alert("Validation Error", "Please enter email");
-    }
-    // if (!project) {
-    //   return Alert.alert("Validation Error", "Please select a project");
-    // }
-    if (!address.trim()) {
-      return Alert.alert("Validation Error", "Please enter address");
-    }
-    if (!date.trim()) {
-      return Alert.alert("Validation Error", "Please enter project date");
-    }
-    if (!attachment) {
-      return Alert.alert("Validation Error", "Please upload a profile image");
+    if (!title.trim() || !phone.trim() || !email.trim() || !address.trim() || !date.trim()) {
+      return Alert.alert("Validation Error", "All fields are required");
     }
 
     const formData = new FormData();
     formData.append("name", title);
     formData.append("email", email);
-    // formData.append("project_id", project?.id || "");
     formData.append("phone", phone);
     formData.append("address", address);
     formData.append("project_date", date);
@@ -69,16 +49,26 @@ const CreateClient = ({ navigation }) => {
     if (attachment) {
       formData.append("image_url", {
         uri: attachment.uri,
-        type: "image/jpeg/png", // ⚠️ adjust if needed
-        name: attachment.name,
+        type: "image/jpeg", // or "image/png" depending on file
+        name: attachment.name || "profile.jpg",
       });
     }
+
+    // Debug without entries()
+    console.log("📤 Sending:", {
+      name: title,
+      email,
+      phone,
+      address,
+      project_date: date,
+      image: attachment?.uri,
+    });
 
     const response = await fetch(APIS.clients, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${global.UserToken}`,
-        "Content-Type": "multipart/form-data",
+        Accept: "application/json",
       },
       body: formData,
     });
@@ -86,10 +76,10 @@ const CreateClient = ({ navigation }) => {
     const result = await response.json();
     console.warn("✅ API Response:", result);
 
-    if ( result.message = 'User created successfully') {
+    if (response.ok && result.success) {
+      Alert.alert("Success", result.message || "Client created");
       navigation.goBack();
     } else {
-      console.warn("Error", JSON.stringify(result.errors || result.message))
       Alert.alert("Error", JSON.stringify(result.errors || result.message));
     }
   } catch (error) {

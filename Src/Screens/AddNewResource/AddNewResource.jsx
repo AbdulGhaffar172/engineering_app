@@ -80,67 +80,74 @@ const AddNewResource = ({ navigation, route }) => {
   }, [editResource]);
 
   const Resource = async () => {
-    if (!name.trim()) return Alert.alert("Validation Error", "Please enter resource name");
-    if (!phone.trim()) return Alert.alert("Validation Error", "Please enter phone number");
-    if (!email.trim()) return Alert.alert("Validation Error", "Please enter email");
-    if (!role) return Alert.alert("Validation Error", "Please select role");
-    if (!pto) return Alert.alert("Validation Error", "Please select PTO");
-    if (!designation) return Alert.alert("Validation Error", "Please select designation");
-    if (!date.trim()) return Alert.alert("Validation Error", "Please enter the joining date");
+  if (!name.trim()) return Alert.alert("Validation Error", "Please enter resource name");
+  if (!phone.trim()) return Alert.alert("Validation Error", "Please enter phone number");
+  if (!email.trim()) return Alert.alert("Validation Error", "Please enter email");
+  if (!role) return Alert.alert("Validation Error", "Please select role");
+  if (!pto) return Alert.alert("Validation Error", "Please select PTO");
+  if (!designation) return Alert.alert("Validation Error", "Please select designation");
+  if (!date.trim()) return Alert.alert("Validation Error", "Please enter the joining date");
 
+  try {
+    const payload = {
+      company_id: 1,
+      password: "secret123",
+      name: name === "Not Provided" ? "" : name,
+      email: email === "Not Provided" ? "" : email,
+      phone: phone === "Not Provided" ? "" : phone,
+      address: "H# 329, Railway Scheme 1-A, Chaklala, Rawalpindi",
+      type: "admin",
+      is_active: true,
+      extra_attributes: {
+        pto: pto?.value || "",
+        role: role?.value || "",
+        designation: designation?.value || "",
+        joined_date: date === "Not Provided" ? "" : date,
+      },
+      image_url: attachment ? attachment.uri : null,
+    };
+
+    const url = editResource 
+      ? `${APIS.resources}/${editResource.slug}` 
+      : APIS.resources;
+
+    const method = editResource ? "PUT" : "POST";
+
+    console.log("📤 Sending payload:", payload);
+
+    const response = await fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${global.UserToken}`,
+        "Content-Type": "application/json",
+        Accept: "application/json", // make sure backend returns JSON
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const text = await response.text();
+    console.log("📥 Raw response:", text);
+
+    let result;
     try {
-      const payload = {
-        company_id: 1,
-        name: name === "Not Provided" ? "" : name,
-        email: email === "Not Provided" ? "" : email,
-        phone: phone === "Not Provided" ? "" : phone,
-        address: "H# 329, Railway Scheme 1-A, Chaklala, Rawalpindi",
-        type: "admin",
-        is_active: true,
-        extra_attributes: {
-          pto: pto?.value || "",
-          role: role?.value || "",
-          designation: designation?.value || "",
-          joined_date: date === "Not Provided" ? "" : date,
-        },
-        image_url: attachment ? attachment.uri : null,
-      };
-
-      const url = editResource 
-        ? `${APIS.resources}/${editResource.slug}` 
-        : APIS.resources;
-
-      const method = editResource ? "PUT" : "POST";
-
-      const response = await fetch(url, {
-        method,
-        headers: {
-          Authorization: `Bearer ${global.UserToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const text = await response.text();
-      console.log("📥 Raw response:", text);
-
-      let result;
-      try {
-        result = JSON.parse(text);
-      } catch (err) {
-        throw new Error("Server did not return JSON. Got instead:\n" + text);
-      }
-
-      if (result?.data) {
-        setModalVisible(true);
-      } else {
-        Alert.alert("⚠️ Failed", "Unexpected response format");
-      }
-    } catch (error) {
-      console.error("❌ Error:", error);
-      Alert.alert("Error", "Something went wrong!");
+      result = JSON.parse(text);
+    } catch (err) {
+      console.error("⚠️ Response was not JSON:", text);
+      return Alert.alert("Server Error", "Unexpected response:\n" + text);
     }
-  };
+
+    if (response.ok && result?.data) {
+      setModalVisible(true);
+    } else {
+      console.warn("⚠️ API Error:", result);
+      Alert.alert("⚠️ Failed", result.message || "Unexpected response format");
+    }
+  } catch (error) {
+    console.error("❌ Error:", error);
+    Alert.alert("Error", "Something went wrong!");
+  }
+};
+
 
   const pickDocument = async () => {
     try {
