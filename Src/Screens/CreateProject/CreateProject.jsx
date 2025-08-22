@@ -49,7 +49,8 @@ const CreateProject = ({ navigation }) => {
   const [phone, setPhone] = useState('');
   const [description, setDescription] = useState('');
   const [clients, setClients] = useState(null);
-  const [companies, setCompanies] = useState(null);
+  const [companies, setCompanies] = useState([]);   // list
+const [selectedCompany, setSelectedCompany] = useState(null);
  const [professionalEntries, setProfessionalEntries] = useState([]);
   const [fieldEntries, setFieldEntries] = useState([]);
 
@@ -87,7 +88,7 @@ const toggleResource = (id) => {
         },
       });
       const result = await response.json();
-      console.warn("✅ API Response:", result);
+      console.warn("✅ API Response Resources:", result);
 
       if (result?.data) {
         setResources(result.data);
@@ -104,6 +105,40 @@ const toggleResource = (id) => {
   useEffect(() => {
     GetResource();
   }, []);
+    const GetCompanies = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.fetchcompanies,{
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Companies:", result);
+
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setCompanies(formatted);
+      } else {
+        setCompanies([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetCompanies();
+  }, []);
+
 
 const Projects = async () => {
   try {
@@ -122,7 +157,7 @@ const Projects = async () => {
     const formData = new FormData();
 
     // 🔹 Basic fields
-    formData.append("company_id", companies?.id ?? "");
+    formData.append("company_id", selectedCompany?.id ?? "");
     formData.append("client_id", clients?.id ?? "");
     formData.append("client_name", clients?.value ?? "");
     formData.append("email", email || "");
@@ -349,8 +384,8 @@ if (response.ok && result.data) {
                 style={styles.icon}
               />
             }
-            item={Company}
-            onSelect={(item) => setCompanies(item)} // ✅ full object
+            item={companies}
+            onSelect={(item) => setSelectedCompany(item)} // ✅ full object
           />
              
         <Text style={styles.sectionTitle}>Client's Info</Text>

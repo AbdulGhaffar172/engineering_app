@@ -27,11 +27,46 @@ const local_data = [
 ];
 
 const FieldServices = ({ onChangeEntries }) => {
-  const [entries, setEntries] = useState([{ service: null, unit: '', rate: '' }]);
+  const [entries, setEntries] = useState([{ service_id: null, unit: '', rate: '' }]);
   const scrollRef = useRef();
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  // ✅ Notify parent when entries change
+  const GetServices = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.servicesData, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Services:", result);
+
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setServices(formatted);
+      } else {
+        setServices([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
+    GetServices();
+  }, []);
+  // ✅ Notify parent when entries change
+useEffect(() => {
     if (onChangeEntries) {
       onChangeEntries(entries);
     }
@@ -95,12 +130,12 @@ const FieldServices = ({ onChangeEntries }) => {
                   style={styles.iconStyle}
                 />
               )}
-              data={local_data}
+              data={services}
               maxHeight={hp("25%")}
               labelField="label"
               valueField="id"
               placeholder="Select Service"
-              value={local_data.find((item) => item.label === entry.service)?.id}
+              value={entry.service_id}
               onChange={item => handleUpdateEntry(index, 'service_id', item.id)}
             />
 

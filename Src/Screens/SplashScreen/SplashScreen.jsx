@@ -1,33 +1,70 @@
-import { Image, ImageBackground, StyleSheet, Text, View } from 'react-native'
-import React, { useEffect } from 'react'
-// import { useNavigation } from '@react-navigation/native';
-import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import { Image, ImageBackground, StyleSheet, View, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SplashScreen = ({ navigation }) => {
-    // const navigation = useNavigation();
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            // Navigate to the next screen after 3 seconds
-            navigation.navigate('LoginScreen');
-        }, 
-        1000
-      );
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const token = await AsyncStorage.getItem('userToken');
+        const userType = await AsyncStorage.getItem('userType');
 
-        return () => clearTimeout(timer); // Cleanup the timer on unmount
-    }, []);
+        if (token) {
+          global.UserToken = token;
+          if (userType === '0') {
+            navigation.replace('DrawerNavigation'); // Admin type
+          } else if (userType === '1') {
+            navigation.replace('UserDrawerNavigation'); // User type
+          } else {
+            navigation.replace('LoginScreen');
+          }
+        } else {
+          navigation.replace('LoginScreen');
+        }
+      } catch (error) {
+        console.error('Error checking session:', error);
+        navigation.replace('LoginScreen');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    const timer = setTimeout(() => {
+      checkSession();
+    }, 1000); // show splash for 1 second
+
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
-    <View >
-      <ImageBackground source={require('../../Asesst/background.png')} style={styles.imageBackground} resizeMode='cover'  >
-      <View style={{flex:1, justifyContent:'center', alignItems:'center', backgroundColor:'rgba(0, 0, 0, 0.8)', width:'100%', height:'100%'}}>
-        <Image source={require('../../Asesst/logo.png')} style={styles.logo} />
+    <View style={{ flex: 1 }}>
+      <ImageBackground
+        source={require('../../Asesst/background.png')}
+        style={styles.imageBackground}
+        resizeMode="cover"
+      >
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            width: '100%',
+            height: '100%',
+          }}
+        >
+          <Image source={require('../../Asesst/logo.png')} style={styles.logo} />
+          {loading && <ActivityIndicator size="large" color="#fff" style={{ marginTop: 20 }} />}
         </View>
-      </ImageBackground>    
+      </ImageBackground>
     </View>
-  )
-}
+  );
+};
 
-export default SplashScreen
+export default SplashScreen;
 
 const styles = StyleSheet.create({
   imageBackground: {

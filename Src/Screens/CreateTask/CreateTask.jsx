@@ -14,6 +14,7 @@ import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityI
 import HeaderwTitle from "../../Components/HeaderwTitle";
 import CustomButton from "../../Components/CustomButton";
 import InputwTitle from "../../Components/InputwTitle";
+import { MultiSelect } from 'react-native-element-dropdown';
 import LinearGradient from "react-native-linear-gradient";
 import {
   widthPercentageToDP as wp,
@@ -22,7 +23,7 @@ import {
 import InputWithDropdown from "../../Components/InputWithDropdown";
 import { Calendar } from "react-native-calendars";
 import APIS from "../../lib/API";
-
+import MaterialIcons from "react-native-vector-icons/MaterialIcons"
 const CreateTask = ({ navigation }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [calendarVisible, setCalendarVisible] = useState(false);
@@ -33,8 +34,46 @@ const CreateTask = ({ navigation }) => {
   const [taskType, setTaskType] = useState(null);
   const [manager, setManager] = useState(null);
   const [project, setProject] = useState(null);
-  const [resource, setResource] = useState(null);
+  const [resource, setResource] = useState([]);
+  const [selectedResources, setSelectedResources] = useState([]);
   const [description, setDescription] = useState("");
+
+
+  const [loading, setLoading] = useState(false);
+
+  const GetResources = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.resourcesData, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Services:", result);
+
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setResource(formatted);
+      } else {
+        setResource([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetResources();
+  }, []);
 
   const handleDayPress = (day) => {
     setSelectedDate(day.dateString);
@@ -53,11 +92,6 @@ const CreateTask = ({ navigation }) => {
     { label: "Roger", value: "Roger", id: 2 },
     { label: "Ghaffar", value: "Ghaffar", id: 3 },
   ];
-  const Resource = [
-    { label: "John", value: "John", id: 1 },
-    { label: "Roger", value: "Roger", id: 2 },
-    { label: "Ghaffar", value: "Ghaffar", id: 4 },
-  ];
   const Project = [
     { label: "Wellfare System", value: "Wellfare System", id: 1 },
     { label: "Engineering App", value: "Engineering App", id: 2 },
@@ -67,20 +101,20 @@ const CreateTask = ({ navigation }) => {
    })
 const Tasks = async () => {
   console.warn("📌 Submitting with values:");
-  console.warn("TaskTitle:", taskTitle || "(empty)");
-  console.warn("TaskType ID:", taskType?.id || "(none)");
-  console.warn("Manager ID:", manager?.id || "(none)");
-  console.warn("Project ID:", project?.id || "(none)");
-  console.warn("Resource ID:", resource?.id || "(none)");
-  console.warn("Date:", selectedDate || "(empty)");
-  console.warn("Description:", description || "(empty)");
-  
+  console.warn("TaskTitle:", taskTitle);
+  console.warn("TaskType ID:", taskType?.id);
+  console.warn("Manager ID:", manager?.id);
+  console.warn("Project ID:", project?.id);
+  console.warn("Resources IDs:", selectedResources); // ✅ now correct
+  console.warn("Date:", selectedDate);
+  console.warn("Description:", description);
+
   if (
     !taskTitle ||
     !taskType?.id ||
     !manager?.id ||
     !project?.id ||
-    !resource?.id ||
+    selectedResources.length === 0 ||
     !selectedDate ||
     !description
   ) {
@@ -94,19 +128,21 @@ const Tasks = async () => {
     formData.append("type", taskType.id);
     formData.append("manager_id", manager.id);
     formData.append("project_id", project.id);
-    formData.append("project_resource_id", resource.id);
     formData.append("assigned_date", selectedDate);
     formData.append("description", description);
-    formData.append("company_id", 1); // 🔑 Replace with actual company_id if dynamic
+    formData.append("company_id", 1);
     formData.append("status", 1);
     formData.append("is_active", 1);
 
-    
+    // ✅ Correct way for multiple resources
+    selectedResources.forEach((id, index) => {
+      formData.append(`project_resource_id[${index}]`, id);
+    });
 
     const response = await fetch(APIS.tasks, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${global.UserToken}`,
+        Authorization: `Bearer ${global.UserToken}`,
       },
       body: formData,
     });
@@ -124,6 +160,7 @@ const Tasks = async () => {
     Alert.alert("Error", "Failed to create task");
   }
 };
+
   return (
     <View style={{ flex: 1, padding: 20, alignItems: "center" }}>
       <View style={{ width: wp("90%") }}>
@@ -218,7 +255,7 @@ const Tasks = async () => {
                     flexDirection: "row",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    width: wp("60%"),
+                    width: wp("80%"),
                   },
                 ]}
               >
@@ -239,20 +276,41 @@ const Tasks = async () => {
               </View>
             </View>
           </View>
+{/* Resource */}
+<View style={{ marginTop: 15 }}>
+  <View style={{ flexDirection: "row", alignItems: "center" }}>
+    <Image
+      source={require("../../Asesst/task3.png")}
+      style={{ width: wp("5.3%"), height: hp("2.55%") }}
+    />
+    <Text style={styles.sectionTitle}>Assign To</Text>
+  </View>
 
-          {/* Resource */}
-          <InputWithDropdown
-            title={"Assign To"}
-            placeholder={"Select Resource"}
-            icon={
-              <Image
-                source={require("../../Asesst/task3.png")}
-                style={{ width: wp("5.3%"), height: hp("2.55%") }}
-              />
-            }
-            item={Resource}
-            onSelect={(item) => setResource(item)} // ✅ full object
-          />
+  <MultiSelect
+  style={styles.dropdown}
+  containerStyle={styles.dropdownContainer}
+  placeholderStyle={styles.placeholderStyle}
+  selectedTextStyle={styles.selectedTextStyle}
+  itemContainerStyle={styles.itemContainerStyle}
+  itemTextStyle={styles.itemTextStyle}
+  inputSearchStyle={{ color: 'black' }}
+  selectedStyle={styles.selectedStyle}  // ✅ for selected tags
+  iconStyle={{ tintColor: 'black' }}
+  data={resource}                // [{ id, label }]
+  labelField="label"
+  valueField="id"
+  placeholder="Select Resources"
+  value={selectedResources}       // array of ids
+  onChange={item => {
+    setSelectedResources(item);   // ✅ item is array of ids
+  }}
+  renderRightIcon={() => (
+    <MaterialIcons name="arrow-drop-down" size={24} color="black" />
+  )}
+  maxHeight={hp('25%')}
+  showsVerticalScrollIndicator={false}
+/>
+</View>
 
           {/* Description */}
           <View>
@@ -353,7 +411,7 @@ const styles = StyleSheet.create({
         // width: '100%',
         width: wp('90%'),
         // height:600,
-        height:hp('94.3%'),
+        // height:hp('99.3%'),
         backgroundColor: 'white',
         borderRadius: 20,
         marginTop: 10,
@@ -373,12 +431,11 @@ const styles = StyleSheet.create({
       },
       
       sectionTitle: {
-        // fontSize: 14,
-        fontSize:hp('1.75%'),
-        fontWeight: '500',
-        marginLeft: 10,
-        color: 'black',
-        fontFamily: 'Manrope',
+       fontSize: hp('1.75%'),
+    fontWeight: '500',
+    color: 'black',
+    fontFamily: 'Manrope',
+    marginLeft: 10,
       },
       textArea: {
         backgroundColor: '#F2F2F2',
@@ -495,5 +552,41 @@ const styles = StyleSheet.create({
     color: 'blue',
     fontSize: 16,
   },
-
+dropdown: {
+  backgroundColor: '#F2F2F2',
+  marginVertical: 10,
+  borderRadius: 10,
+  paddingHorizontal: 15,
+  width: wp('80%'),
+  height: hp('5.9%'),
+  alignSelf: 'center',
+  justifyContent: 'center',
+},
+dropdownContainer: {
+  borderRadius: 10,
+},
+selectedTextStyle: {
+  fontSize: hp('1.5%'),
+  color: 'black',
+  fontFamily: 'Manrope',
+},
+placeholderStyle: {
+  fontSize: hp('1.5%'),
+  color: '#00000080',
+  fontFamily: 'Manrope',
+},
+itemContainerStyle: {
+  paddingVertical: 5,
+},
+itemTextStyle: {
+  color: 'black',
+  fontSize: hp('1.5%'),
+  fontFamily: 'Manrope',
+},
+selectedStyle: {
+  backgroundColor: '#E0E0E0',
+  borderRadius: 8,
+  paddingHorizontal: 10,
+  margin: 2,
+},
 })

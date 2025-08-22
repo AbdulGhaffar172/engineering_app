@@ -6,6 +6,7 @@ import Password from '../../Components/Password'
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
 import DeviceInfo from 'react-native-device-info';
 import APIS from '../../lib/API'
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -54,7 +55,11 @@ const Login = async () => {
     console.warn('UserToken', global.UserToken) 
     if (response.ok) {
       const userType = data?.user?.type;
+global.UserToken = data?.token;
 
+  // Save token & userType in AsyncStorage
+  await AsyncStorage.setItem('userToken', global.UserToken);
+  await AsyncStorage.setItem('userType', userType);
       if (userType === '0') {
         navigation.navigate('DrawerNavigation');
       } else if (userType === '1') {

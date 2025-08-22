@@ -4,7 +4,7 @@ import { createDrawerNavigator, DrawerContentScrollView } from '@react-navigatio
 import { useNavigation } from '@react-navigation/native';
 import Client from '../../Screens/Client/Client';
 import Resources from '../../Screens/Resources/Resources';
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import BottomTabNavigation from '../BottomTabNavigation/BottomTabNavigation';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Projects from '../../Screens/Projects/Projects';
@@ -166,9 +166,21 @@ const CustomDrawerContent = (props) => {
       </View>
 
       {/* Logout Button */}
-      <TouchableOpacity style={styles.logoutButton} onPress={() => navigation.navigate('LoginScreen')}>
-        <Text style={styles.logoutText}>Logout</Text>
-      </TouchableOpacity>
+      <TouchableOpacity
+  style={styles.logoutButton}
+  onPress={async () => {
+    try {
+      await AsyncStorage.removeItem('userToken');
+      await AsyncStorage.removeItem('userType');
+      global.UserToken = null; // clear global token too
+      navigation.replace('LoginScreen'); // replace so user can't go back
+    } catch (error) {
+      console.error('Error during logout:', error);
+    }
+  }}
+>
+  <Text style={styles.logoutText}>Logout</Text>
+</TouchableOpacity>
     </DrawerContentScrollView>
   );
 };
