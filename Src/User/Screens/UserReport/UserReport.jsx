@@ -290,7 +290,11 @@ const UserReport = ({navigation}) => {
         </View>
         <View style={{flexDirection:'row', justifyContent:'center', marginBottom: 20}}>
             {/* <CustomButton name={'Save'} onPress={() => navigation.navigate('UserTasks')} /> */}
-             <CustomButton name={'Submit '} onPress={() => navigation.navigate('UserTasks')} />
+             {/* <CustomButton name={'Submit '} onPress={() => navigation.navigate('UserTasks')} /> */}
+              <CustomButton name={'Submit '} onPress={() => navigation.navigate('UserDrawerNavigation', {
+  screen: 'UserBottomTabNavigation',
+  params: { screen: 'UserTasks' },
+})} />
             </View>
       </View>
     </ScrollView>

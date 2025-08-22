@@ -118,7 +118,10 @@ const [materialAppearance, setMaterialAppearance] = useState('');
 </View>
 
                                                 <View style={{marginBottom:20, alignItems:'center'}}>
-                                                <CustomButton name='Submit' onPress={()=> navigation.navigate('UserTasks')}/>
+                                                <CustomButton name='Submit' onPress={()=> navigation.navigate('UserDrawerNavigation', {
+  screen: 'UserBottomTabNavigation',
+  params: { screen: 'UserTasks' },
+})}/>
                                                 </View>
         </ScrollView>
     </View>
