@@ -11,6 +11,7 @@ const APIS = {
   servicesData:`${BASE_URL}/servicesData`,
   resourcesData:`${BASE_URL}/resourcesData`,
   fetchcompanies:`${BASE_URL}/fetch-companies`,
+  expenses:`${BASE_URL}/expenses`,
 };
 
 export default APIS;

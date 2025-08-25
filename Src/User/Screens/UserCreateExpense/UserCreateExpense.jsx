@@ -17,12 +17,23 @@ import CustomButton from '../../../Components/CustomButton';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import InputWithDropdown from '../../../Components/InputWithDropdown';
+import DateTimePicker from '@react-native-community/datetimepicker';
+
+import AmountInput from '../../../Components/AmountInput';
+import APIS from '../../../lib/API';
 const UserCreateExpense = ({navigation}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [showToPicker, setShowToPicker] = useState(false);
   const [toDate, setToDate] = useState(new Date());
   const [attachments, setAttachments] = useState([]);
-  
+  const [company, setCompany] = useState();
+  const [category, setCategory] = useState();
+  const [attachment, setAttachment] = useState(null);
+   const [project, setProject] = useState();
+   const [amount, setAmount] = useState(0);
+   const [ref, setRef] = useState('');
+   const [notes, setNotes] = useState('');
  const handleDocumentPick = async () => {
   try {
     const result = await pick({
@@ -41,20 +52,91 @@ const removeAttachment = index => {
   setAttachments(prev => prev.filter((_, i) => i !== index));
 };
 
+const Company = [
+    { label: "DAE", value: "DAE", id: 1 },
+    { label: "NADIC", value: "NADIC", id: 2 },
+  ];
+  const Category = [
+    { label: "General Expense", value: "General Expense", id: 1 },
+    { label: "Salaries & Wages", value: "Salaries & Wages", id: 2 },
+    { label: "Utilities", value: "Utilities", id: 3 },
+
+  ];
+const Project = [
+    { label: "Inventory System", value: "Inventory System", id: 1 },
+    { label: "Software house", value: "Software house", id: 2 },
+    { label: "Welfare Site", value: "Welfare Site", id: 3 },
+
+  ];
+
+
+// Add this function inside UserCreateExpense component
+const Expense = async () => {
+  try {
+    const formData = new FormData();
+    formData.append("company_id", company?.id || 2);   // from dropdown
+    formData.append("project_id", project?.id || 1);   // from dropdown
+    formData.append("reference_no", ref || "78793");   // from state
+    formData.append("amount", amount);                 // from AmountInput
+    formData.append("note", notes || "");              // from Notes input
+    formData.append("currency", 1);                    // hardcoded
+    formData.append("category", category?.id || 1);    // from dropdown
+    formData.append("status", 1);                      // default
+    formData.append(
+      "date",
+      toDate.toISOString().split("T")[0] // YYYY-MM-DD format
+    );
+
+    // If you need to upload file attachments
+    if (attachment) {
+      formData.append("file", {
+        uri: attachment.uri,
+        name: attachment.name || "attachment.jpg",
+        type: "image/jpeg", // adjust type if needed
+      });
+    }
+
+    const response = await fetch(APIS.expenses, {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        // 👇 DON'T set Content-Type manually when using FormData
+      },
+      body: formData,
+    });
+
+    const data = await response.json();
+    console.log("✅ Expense Created:", data);
+
+    if (response.ok) {
+      Alert.alert("Success", "Expense created successfully!");
+      navigation.goBack();
+    } else {
+      Alert.alert("Error", data.message || "Failed to create expense");
+    }
+  } catch (error) {
+    console.error("❌ Submit error:", error);
+    Alert.alert("Error", "Something went wrong!");
+  }
+};
+
+
 
   return (
     <View style={{flex: 1, padding: 20}}>
       <HeaderwTitle title="Create New Expense" />
-      <View
+      <ScrollView
         style={{
           marginTop: 20,
           backgroundColor: 'white',
           borderRadius: 20,
           paddingHorizontal: 20,
         }}>
-        <InputwTitle
-          title={'Project Title'}
-          placeholder={'Pipe installation'}
+        <InputWithDropdown
+          title={'Project Name'}
+          placeholder={'Select Project Name'}
+          item={Project}
+            onSelect={(item) => setProject(item)}
           icon={
             <Image
               source={require('../../../Asesst/task1.png')}
@@ -68,25 +150,11 @@ const removeAttachment = index => {
             />
           }
         />
-        <InputwTitle
-          title={'Expense No'}
-          placeholder={'Pipe installation'}
-          icon={
-            <Image
-              source={require('../../../Asesst/Expense.png')}
-              style={{
-                // width: 18,
-                width: wp('5.3%'),
-                // height: 20,
-                height: hp('2.5%'),
-                marginRight: 15,
-              }}
-            />
-          }
-        />
-        <InputwTitle
+        <InputWithDropdown
           title={'Company'}
-          placeholder={'Pipe installation'}
+          placeholder={'Select Company'}
+        item={Company}
+            onSelect={(item) => setCompany(item)}
           icon={
             <Image
               source={require('../../../Asesst/company.png')}
@@ -97,6 +165,26 @@ const removeAttachment = index => {
                 height: hp('2.8%'),
                 marginRight: 15,
               }}
+
+            />
+          }
+        />
+         <InputWithDropdown
+          title={'Category'}
+          placeholder={'Select Category'}
+        item={Category}
+            onSelect={(item) => setCategory(item)}
+          icon={
+            <Image
+              source={require('../../../Asesst/company.png')}
+              style={{
+                // width: 18,
+                width: wp('5.3%'),
+                // height: 20,
+                height: hp('2.8%'),
+                marginRight: 15,
+              }}
+
             />
           }
         />
@@ -154,25 +242,36 @@ const removeAttachment = index => {
               style={styles.input}
               placeholder="726778"
               placeholderTextColor={'#00000080'}
+              onChangeText={setRef}
+              value={ref}
             />
           </View>
         </View>
-        <InputwTitle
-          title={'Payment'}
-          placeholder={'Pipe installation'}
-          icon={
-            <Image
-              source={require('../../../Asesst/Cost.png')}
-              style={{
-                // width: 18,
-                width: wp('5.95%'),
-                // height: 20,
-                height: hp('2.8%'),
-                marginRight: 15,
-              }}
-            />
-          }
-        />
+       {/* ✅ Amount Section */}
+<View style={{ marginTop: 15 }}>
+  <View style={{flexDirection:'row', alignItems:'center', marginBottom:10}}>
+     <Image
+      source={require("../../../Asesst/Cost.png")}
+      style={{
+        width: wp("5.95%"),
+        height: hp("2.8%"),
+        marginRight: 15,
+      }}
+    />
+  <Text style={styles.label}>Amount</Text>
+
+  </View>
+  <View style={{ flexDirection: "row", alignItems: "center", width:"90%" }}>
+   
+    <AmountInput
+      currency="USD"
+      initialValue={amount}
+      step={0.01}
+      onChangeValue={setAmount}
+    />
+  </View>
+</View>
+
 
         <View style={{marginVertical: 10}}>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -193,12 +292,15 @@ const removeAttachment = index => {
             placeholderTextColor={'#00000080'}
             style={styles.textArea}
             multiline={true}
+            onChangeText={setNotes}
+            value={notes}
           />
         </View>
-      </View>
+       
+      </ScrollView>
       <View style={{alignSelf: 'center', marginTop: 10}}>
         <CustomButton
-          name="Save"
+          name="Next"
           onPress={() => setModalVisible(true)}
         />
       </View>
@@ -306,8 +408,7 @@ const removeAttachment = index => {
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => {
-                setModalVisible(false);
-                navigation.goBack()
+                Expense()
               }}>
               <Text style={styles.closeButtonText}>Submit</Text>
               {/* <AntDesign name="arrowright" size={20} color="white" /> */}
@@ -472,5 +573,45 @@ closeButton: {
     fontWeight: '600',
     marginRight: 5,
     fontFamily: 'Manrope',
+  },
+    uploadContainer: {
+    width: wp("80%"),
+    alignSelf: "center",
+    backgroundColor: "#f5f5f5",
+    borderRadius: 12,
+    paddingVertical: hp("4%"),
+    paddingHorizontal: wp("5%"),
+    marginTop: hp("2%"),
+    marginBottom: hp("2%"),
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+    overflow: "hidden",
+  },
+  innerBox: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  icon: {
+    width: wp("10%"),
+    height: wp("10%"),
+    marginBottom: hp("1%"),
+  },
+  label: {
+    color: "#000",
+    fontSize: hp("1.8%"),
+    fontFamily: "Manrope-Medium",
+  },
+  previewImage: {
+    width: wp("100%"),
+    height: hp("15%"),
+    borderRadius: 10,
+    alignSelf: "center",
+  },
+  img: {
+    width: wp("70%"),
+    height: hp("12%"),
+    borderRadius: 10,
   },
 });

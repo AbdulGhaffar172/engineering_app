@@ -1,160 +1,135 @@
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, FlatList } from 'react-native'
-import React, { useState } from 'react'
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
+import React, { useState, useEffect } from 'react'
 import HeaderwTitle from '../../Components/HeaderwTitle'
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { Dropdown } from 'react-native-element-dropdown';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import ExpensesComponent from '../../Components/ExpensesComponent';
-const Expenses = ({navigation}) => {
-    const [time, setTime] = useState('All');
-   const local_data = [
-  { id: 1, label: 'All', value: 'All' },
-  { id: 2, label: 'Approved', value: 'Approved' },
-  { id: 3, label: 'Pending', value: 'Pending' },
-];
+import APIS from '../../lib/API';
 
-  const Expense = [
-    {   
-        id: '1',
-      title: 'Density Project',
-       date: '16/05/2025', 
-       company: 'Smart Build Pvt. Ltd.', 
-       status: 'Approved', 
-       containerColor:'#FFF5E7',
-        badgeColor:['#8EC7FC', '#8EC7FC'] 
-  },
-  {
-    id: '2',
-    title: 'Density Project',
-     date: '16/05/2025', 
-     company: 'Smart Build Pvt. Ltd.', 
-     status: 'Pending', 
-     containerColor:'#FFF5E7',
-      badgeColor:['#FA8B9F', '#FA8B9F']
-  },
-  {
-    id: '3',
-    title: 'Density Project',
-     date: '16/05/2025', 
-     company: 'Smart Build Pvt. Ltd.', 
-     status: 'Pending', 
-     containerColor:'#FFF5E7',
-      badgeColor:['#FA8B9F', '#FA8B9F']
-  },
-  {
-    id: '4',
-    title: 'Density Project',
-     date: '16/05/2025', 
-     company: 'Smart Build Pvt. Ltd.', 
-     status: 'Pending', 
-     containerColor:'#FFF5E7',
-      badgeColor:['#FA8B9F', '#FA8B9F']
-  },
-  {
-    id: '5',
-    title: 'Density Project',
-     date: '16/05/2025', 
-     company: 'Smart Build Pvt. Ltd.', 
-     status: 'Approved', 
-     containerColor:'#FFF5E7',
-      badgeColor:['#8EC7FC', '#8EC7FC']
-  },
-  {
-    id: '6',
-    title: 'Density Project',
-     date: '16/05/2025', 
-     company: 'Smart Build Pvt. Ltd.', 
-     status: 'Approved', 
-     containerColor:'#FFF5E7',
-      badgeColor:['#8EC7FC', '#8EC7FC']
-  },
-  {
-    id: '7',
-    title: 'Density Project',
-     date: '16/05/2025', 
-     company: 'Smart Build Pvt. Ltd.', 
-     status: 'Pending', 
-     containerColor:'#FFF5E7',
-      badgeColor:['#FA8B9F', '#FA8B9F']
-  },
-  {
-    id: '8',
-    title: 'Density Project',
-     date: '16/05/2025', 
-     company: 'Smart Build Pvt. Ltd.', 
-     status: 'Pending', 
-     containerColor:'#FFF5E7',
-      badgeColor:['#FA8B9F', '#FA8B9F']
-  }
-]
-const filteredExpenses = time === 'All'
-  ? Expense
-  : Expense.filter(item => item.status === time);
+const Expenses = ({navigation}) => {
+  const [time, setTime] = useState('All');
+  const [expense, setExpense] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const GetExpenses = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(APIS.expenses, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+
+      const result = await response.json();
+      console.warn("✅ Expenses API Response:", result);
+
+      if (result?.data) {
+        setExpense(result.data);
+      } else {
+        setExpense([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching expenses:", error);
+      setExpense([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetExpenses();
+  }, []);
+
+  const local_data = [
+    { id: 1, label: 'All', value: 'All' },
+    { id: 2, label: 'Approved', value: 'Approved' },
+    { id: 3, label: 'Pending', value: 'Pending' },
+  ];
+
+  // ✅ Filter based on dropdown
+  const filteredExpenses =
+    time === 'All'
+      ? expense
+      : expense.filter(item => item.status === time);
 
   return (
-    <View style={{flex:1, padding:20}}>
-      <HeaderwTitle  title="Expenses" />
-       <View style={styles.searchcontainer}>
-            <TextInput  placeholder='Search' placeholderTextColor={'#00000080'} style={styles.searchfield}/>
-            <TouchableOpacity style={styles.searchicon}>
-            <AntDesign name="search1" size={20} color="black" />
-            </TouchableOpacity>
-            </View>
-            <View style={{backgroundColor:'white', borderRadius:20, marginTop:20, height:hp('65%')}}>
-                <View style={{flexDirection:'row', justifyContent:'space-between', alignItems:'center', paddingHorizontal:20, paddingTop:20}}>
-                    <Text style={{fontSize:hp('2.5%'), fontWeight:'500', fontFamily: 'Manrope',  color:'black'}}>Expenses</Text>
-                      <Dropdown
-                                style={styles.dropdown}
-                                showsVerticalScrollIndicator={false}
-                              
-                                selectedTextStyle={styles.selectedTextStyle}
-                                placeholderStyle={styles.placeholderStyle}
-                                containerStyle={styles.containerStyle}
-                                itemContainerStyle={styles.itemContainerStyle}
-                                itemTextStyle={styles.itemTextStyle}
-                                renderRightIcon={() => <MaterialIcons name="arrow-drop-down" size={20} color="white" style={styles.iconStyle} />}
-                                iconStyle={styles.iconStyle}
-                                // maxHeight={100}
-                                           maxHeight={hp('20%')}
-                    
-                                value={time}
-                                data={local_data}
-                                valueField="value"
-                                labelField="label"
-                                placeholder="All"
-                                onChange={(e) => setTime(e.value)}
-                              />
-                </View>
-                <View style={{marginTop:10, paddingHorizontal:20, height: hp('55%')}}>
-               <FlatList
-                data={filteredExpenses}
-                keyExtractor={(item) => item.id}
-                showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => (
-                  <ExpensesComponent
-                    title={item.title}
-                    date={item.date}
-                    company={item.company}
-                    status={item.status}
-                    containerColor={item.containerColor}
-                    badgeColor={item.badgeColor}
-                    onPress={() => navigation.navigate('ExpenseDetails', {
-  status: item.status,
-})}
+    <View style={{ flex: 1, padding: 20 }}>
+      <HeaderwTitle title="Expenses" />
 
-                  />
-                )}
-              />
-            </View>
-            </View>
-            
+      {/* 🔍 Search */}
+      <View style={styles.searchcontainer}>
+        <TextInput
+          placeholder="Search"
+          placeholderTextColor={'#00000080'}
+          style={styles.searchfield}
+        />
+        <TouchableOpacity style={styles.searchicon}>
+          <AntDesign name="search1" size={20} color="black" />
+        </TouchableOpacity>
+      </View>
 
+      <View style={{ backgroundColor: 'white', borderRadius: 20, marginTop: 20, flex: 1 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 20 }}>
+          <Text style={{ fontSize: hp('2.5%'), fontWeight: '500', fontFamily: 'Manrope', color: 'black' }}>
+            Expenses
+          </Text>
+          <Dropdown
+            style={styles.dropdown}
+            showsVerticalScrollIndicator={false}
+            selectedTextStyle={styles.selectedTextStyle}
+            placeholderStyle={styles.placeholderStyle}
+            containerStyle={styles.containerStyle}
+            itemContainerStyle={styles.itemContainerStyle}
+            itemTextStyle={styles.itemTextStyle}
+            renderRightIcon={() => (
+              <MaterialIcons name="arrow-drop-down" size={20} color="white" style={styles.iconStyle} />
+            )}
+            maxHeight={hp('20%')}
+            value={time}
+            data={local_data}
+            valueField="value"
+            labelField="label"
+            placeholder="All"
+            onChange={(e) => setTime(e.value)}
+          />
+        </View>
+
+        {/* ✅ Expenses List */}
+        <View style={{ marginTop: 10, paddingHorizontal: 20, flex: 1 }}>
+          {loading ? (
+            <ActivityIndicator size="large" color="black" style={{ marginTop: 20 }} />
+          ) : (
+            <FlatList
+              data={filteredExpenses}
+              keyExtractor={(item, index) => index.toString()}
+              showsVerticalScrollIndicator={false}
+              renderItem={({ item }) => (
+                <ExpensesComponent
+  title={item.reference_no}
+  date={item.date}
+  company={item.company?.name}   // ✅ show company name instead of whole object
+  status={item.status}
+  containerColor={item.status === "Approved" ? "#E7F9EF" : "#FFF5E7"}
+  badgeColor={item.status === "Approved" ? ['#8EC7FC', '#8EC7FC'] : ['#FA8B9F', '#FA8B9F']}
+  onPress={() => navigation.navigate('ExpenseDetails', {
+    status: item.status,
+  })}
+/>
+
+              )}
+            />
+          )}
+        </View>
+      </View>
     </View>
   )
 }
 
-export default Expenses
+export default Expenses;
 
 const styles = StyleSheet.create({
     searchcontainer: {
