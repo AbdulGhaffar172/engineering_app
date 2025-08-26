@@ -41,7 +41,7 @@ const UserTasks = () => {
     GetTasks();
   }, []);
 
-  const recentlyViewed = tasks.slice(0, 5);
+  const recentlyViewed = tasks.slice(0, 2);
 
   return (
     <View style={{

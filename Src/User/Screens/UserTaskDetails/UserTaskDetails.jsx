@@ -84,12 +84,12 @@ const UserTaskDetails = ({navigation, route}) => {
             <Image source={require('../../../Asesst/boy.png')} style={styles.img} />
           </View>
 
-          <View style={styles.progressBarContainer}>
+          {/* <View style={styles.progressBarContainer}>
             <View style={styles.loadingbar}>
               <View style={styles.innerloadingbar}></View>
             </View>
             <Text style={styles.percentagetext}>80%</Text>
-          </View>
+          </View> */}
 
           <Text style={styles.description}>Description</Text>
           <Text style={styles.descriptiontext}>
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     width: wp('27%'),
     // height: 30,
     height:hp('3.7%'),
-    backgroundColor: '#7CAABB',
+    backgroundColor: '#1e3d58',
     borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',

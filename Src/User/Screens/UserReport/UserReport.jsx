@@ -51,12 +51,30 @@ const UserReport = ({navigation}) => {
     const [isModalVisible, setModalVisible] = useState(false);
     const [isModalVisible1, setModalVisible1] = useState(false);
      const [selectedPin, setSelectedPin] = useState(null);
+       const [maxDensity, setMaxDensity] = useState('');
+  const [optMoisture, setOptMoisture] = useState('');
 
-  const pincodes = [
-    { label: '250001(Dark gray / brown silty)', value: '250001(Dark gray / brown silty)' },
-    { label: '250002(Light gray / brown silty)', value: '250002(Light gray / brown silty)' },
-
+ const pincodes = [
+    { 
+      label: '250001(Dark gray / brown silty)', 
+      value: '250001(Dark gray / brown silty)', 
+      maxDensity: '120.5', 
+      optMoisture: '12.3' 
+    },
+    { 
+      label: '250002(Light gray / brown silty)', 
+      value: '250002(Light gray / brown silty)', 
+      maxDensity: '118.0', 
+      optMoisture: '11.8' 
+    },
   ];
+
+
+    const handleProctorSelect = (item) => {
+    setSelectedPin(item.value);
+    setMaxDensity(item.maxDensity);
+    setOptMoisture(item.optMoisture);
+  };
   return (
     <View style={{flex:1}}>
     <ScrollView style={{flex:1, padding:20}} nestedScrollEnabled={true} contentContainerStyle={{ flexGrow: 1 }}>
@@ -175,42 +193,54 @@ const UserReport = ({navigation}) => {
         </View>
         
 
-        <View style={{marginTop:20, backgroundColor:'white', borderRadius:20, padding:20}}>
-            <Text style={styles.Topic}>
-                Proctor No:
-            </Text>
-            <Dropdown
-        style={styles.dropdown}
-        data={pincodes}
-        labelField="label"
-        valueField="value"
-        placeholder="Select Pincode"
-        placeholderStyle={styles.placeholder}
-        selectedTextStyle={styles.selectedText}
-        itemTextStyle={styles.itemText}
-        value={selectedPin}
-        onChange={(item) => setSelectedPin(item.value)}
-      />
-            
-            <Text style={styles.Topic}>
-                Max. Dry density (PCF):
-            </Text>
-            <TextInput style={styles.field1} placeholder='250001' placeholderTextColor={'#BDBDBD'}/>
-            <Text style={styles.Topic}>
-                Opt.Moisture(%):
-            </Text>
-            <TextInput style={styles.field1} placeholder='12.5' placeholderTextColor={'#BDBDBD'}/>
-            
+        <View style={{ marginTop: 20, backgroundColor: 'white', borderRadius: 20, padding: 20 }}>
+          <Text style={styles.Topic}>
+            Proctor No:
+          </Text>
+          <Dropdown
+            style={styles.dropdown}
+            data={pincodes}
+            labelField="label"
+            valueField="value"
+            placeholder="Select Proctor No"
+            placeholderStyle={styles.placeholder}
+            selectedTextStyle={styles.selectedText}
+            itemTextStyle={styles.itemText}
+            value={selectedPin}
+            onChange={handleProctorSelect}
+          />
+
+          <Text style={styles.Topic}>
+            Max. Dry density (PCF):
+          </Text>
+          <TextInput 
+            style={styles.field1} 
+            value={maxDensity} 
+            onChangeText={setMaxDensity} 
+            placeholder="" 
+            placeholderTextColor={'#BDBDBD'} 
+          />
+
+          <Text style={styles.Topic}>
+            Opt. Moisture(%):
+          </Text>
+          <TextInput 
+            style={styles.field1} 
+            value={optMoisture} 
+            onChangeText={setOptMoisture} 
+            placeholder="" 
+            placeholderTextColor={'#BDBDBD'} 
+          />
         </View>
                 <View style={{marginTop:20, backgroundColor:'white', borderRadius:20, padding:20}}>
             <Text style={styles.Topic}>
                 General Location:
             </Text>
-            <TextInput style={styles.field1} placeholder='Retention Pond Area' placeholderTextColor={'#BDBDBD'}/>
+            <TextInput style={styles.field1} placeholder='' placeholderTextColor={'#BDBDBD'}/>
             <Text style={styles.Topic}>
                 Material Description:
             </Text>
-            <TextInput style={styles.field1} placeholder='Description' placeholderTextColor={'#BDBDBD'}/>
+            <TextInput style={styles.field1} placeholder='' placeholderTextColor={'#BDBDBD'}/>
         </View>
         <View style={{flex:1, marginTop:20, backgroundColor:'white', borderRadius:20, paddingHorizontal:20, paddingTop:10, height:hp('36%'), width:wp('90%'), alignItems:'center', justifyContent:'center'   }} >
        <View style={{ 
@@ -227,7 +257,7 @@ const UserReport = ({navigation}) => {
       Test Result:
     </Text>
     <AddButton
-      title="AddMore"
+      title="Add"
       icon={<AntDesign name="plus" size={hp('1.2%')} color="white" />}
       onPress={() => setModalVisible1(true)}
     />
@@ -409,6 +439,7 @@ const styles = StyleSheet.create({
         padding:10,
         marginTop:10,
         marginBottom:10,
+        color:'black'
     },
     dropdown: {
     backgroundColor: '#F2F2F2',
