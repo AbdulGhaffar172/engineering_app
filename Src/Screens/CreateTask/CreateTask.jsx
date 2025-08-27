@@ -24,6 +24,9 @@ import InputWithDropdown from "../../Components/InputWithDropdown";
 import { Calendar } from "react-native-calendars";
 import APIS from "../../lib/API";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons"
+
+import DateTimePicker from '@react-native-community/datetimepicker';
+import AntDesign from 'react-native-vector-icons/AntDesign';
 const CreateTask = ({ navigation }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [calendarVisible, setCalendarVisible] = useState(false);
@@ -34,8 +37,8 @@ const CreateTask = ({ navigation }) => {
   const [taskType, setTaskType] = useState(null);
   const [manager, setManager] = useState(null);
   const [project, setProject] = useState(null);
-  const [resource, setResource] = useState([]);
-  const [selectedResources, setSelectedResources] = useState([]);
+  const [resources, setResources] = useState([]);   // all resources
+const [selectedResource, setSelectedResource] = useState(null);
   const [description, setDescription] = useState("");
 
 
@@ -60,9 +63,9 @@ const CreateTask = ({ navigation }) => {
           id,
           label,
         }));
-        setResource(formatted);
+        setResources(formatted);
       } else {
-        setResource([]);
+        setResources([]);
       }
     } catch (error) {
       console.warn("❌ Error fetching services:", error);
@@ -105,8 +108,10 @@ const Tasks = async () => {
   console.warn("TaskType ID:", taskType?.id);
   console.warn("Manager ID:", manager?.id);
   console.warn("Project ID:", project?.id);
-  console.warn("Resources IDs:", selectedResources); // ✅ now correct
+  console.warn("Resource ID:", resources?.id); // ✅ now correct
   console.warn("Date:", selectedDate);
+  console.warn('Start', formatTime(startTime)+ ":00" );
+  console.warn('End', formatTime(endTime)+ ":00");
   console.warn("Description:", description);
 
   if (
@@ -114,8 +119,10 @@ const Tasks = async () => {
     !taskType?.id ||
     !manager?.id ||
     !project?.id ||
-    selectedResources.length === 0 ||
+    !selectedResource?.id || 
     !selectedDate ||
+    !startTime||
+    !endTime||
     !description
   ) {
     Alert.alert("Error", "All fields are required.");
@@ -128,27 +135,38 @@ const Tasks = async () => {
     formData.append("type", taskType.id);
     formData.append("manager_id", manager.id);
     formData.append("project_id", project.id);
+    formData.append("project_resource_id", selectedResource.id);
     formData.append("assigned_date", selectedDate);
+    formData.append('start_time', formatTime(startTime)+ ":00");
+    formData.append('end_time', formatTime(endTime)+ ":00");
     formData.append("description", description);
     formData.append("company_id", 1);
     formData.append("status", 1);
     formData.append("is_active", 1);
 
-    // ✅ Correct way for multiple resources
-    selectedResources.forEach((id, index) => {
-      formData.append(`project_resource_id[${index}]`, id);
-    });
 
-    const response = await fetch(APIS.tasks, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${global.UserToken}`,
-      },
-      body: formData,
-    });
+   const response = await fetch(APIS.tasks, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${global.UserToken}`,
+    Accept: "application/json",   // ✅ force JSON response
+  },
+  body: formData,
+});
 
-    const result = await response.json();
-    console.warn("✅ API Response:", result);
+// Debug raw response
+const text = await response.text();
+console.warn("📥 Raw Response:", text);
+
+let result;
+try {
+  result = JSON.parse(text);  // try parsing
+} catch (e) {
+  console.warn("❌ Response is not JSON. Maybe HTML error page.");
+  Alert.alert("Error", "Server returned invalid response. Check token or API URL.");
+  return;
+}
+
 
     if (response.ok && result.status) {
       setModalVisible(true);
@@ -160,6 +178,20 @@ const Tasks = async () => {
     Alert.alert("Error", "Failed to create task");
   }
 };
+ const [startTime, setStartTime] = useState(null);
+  const [endTime, setEndTime] = useState(null);
+
+  const [showStart, setShowStart] = useState(false);
+  const [showEnd, setShowEnd] = useState(false);
+
+  const formatTime = (date) => {
+    if (!date) return 'Select Time';
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    return `${hours.toString().padStart(2, '0')}:${minutes
+      .toString()
+      .padStart(2, '0')}`;
+  };
 
   return (
     <View style={{ flex: 1, padding: 20, alignItems: "center" }}>
@@ -276,8 +308,93 @@ const Tasks = async () => {
               </View>
             </View>
           </View>
+      <View style={{flexDirection: 'row', justifyContent: 'space-between', width: wp('80%')}}>
+      {/* Start Time */}
+      <View>
+        <View style={{flexDirection: 'row', alignItems: 'center', marginTop: 10}}>
+          <AntDesign name="clockcircleo" size={20} color="black" />
+          <Text style={styles.sectionTitle}>Start Time</Text>
+        </View>
+
+        <TouchableOpacity
+          onPress={() => setShowStart(true)}
+          style={{
+            width: wp('35%'),
+            backgroundColor: '#F2F2F2',
+            borderRadius: 10,
+            paddingHorizontal: 15,
+            paddingVertical: 12,
+            marginTop: 10,
+          }}>
+          <Text style={{color: startTime ? '#000' : '#00000080'}}>
+            {formatTime(startTime)}
+          </Text>
+        </TouchableOpacity>
+
+        {showStart && (
+          <DateTimePicker
+            value={startTime || new Date()}
+            mode="time"
+            is24Hour={true}
+            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+            onChange={(event, selectedDate) => {
+              setShowStart(false);
+              if (selectedDate) setStartTime(selectedDate);
+            }}
+          />
+        )}
+      </View>
+
+      {/* End Time */}
+      <View>
+        <View style={{flexDirection: 'row', alignItems: 'center', marginTop: 10}}>
+          <AntDesign name="clockcircleo" size={20} color="black" />
+          <Text style={styles.sectionTitle}>End Time</Text>
+        </View>
+
+        <TouchableOpacity
+          onPress={() => setShowEnd(true)}
+          style={{
+            width: wp('35%'),
+            backgroundColor: '#F2F2F2',
+            borderRadius: 10,
+            paddingHorizontal: 15,
+            paddingVertical: 12,
+            marginTop: 10,
+          }}>
+          <Text style={{color: endTime ? '#000' : '#00000080'}}>
+            {formatTime(endTime)}
+          </Text>
+        </TouchableOpacity>
+
+        {showEnd && (
+          <DateTimePicker
+            value={endTime || new Date()}
+            mode="time"
+            is24Hour={true}
+            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+            onChange={(event, selectedDate) => {
+              setShowEnd(false);
+              if (selectedDate) setEndTime(selectedDate);
+            }}
+          />
+        )}
+      </View>
+    </View> 
 {/* Resource */}
-<View style={{ marginTop: 15 }}>
+<InputWithDropdown
+            title={"Resource Name"}
+            placeholder={"Select Resource"}
+            icon={
+              <Image
+                source={require("../../Asesst/task3.png")}
+                style={{ width: wp("5.3%"), height: hp("2.55%") }}
+              />
+            }
+            item={resources}
+            onSelect={(item) => setSelectedResource(item)} // ✅ full object
+          />
+{/* <View style={{ marginTop: 15 }}>
   <View style={{ flexDirection: "row", alignItems: "center" }}>
     <Image
       source={require("../../Asesst/task3.png")}
@@ -310,7 +427,7 @@ const Tasks = async () => {
   maxHeight={hp('25%')}
   showsVerticalScrollIndicator={false}
 />
-</View>
+</View> */}
 
           {/* Description */}
           <View>

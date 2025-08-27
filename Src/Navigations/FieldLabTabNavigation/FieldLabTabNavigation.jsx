@@ -13,6 +13,7 @@ const FieldLabTabNavigation = () => {
     <Tab.Navigator
     initialRouteName='Field Task'
       screenOptions={({ route }) => ({
+          lazy: true, 
         tabBarLabel: ({ focused }) => (
           <View style={[styles.tabLabelContainer, focused && styles.activeTab]}>
              <Text style={[styles.tabLabelText, focused && { color: '#FFFFFF' }]}>

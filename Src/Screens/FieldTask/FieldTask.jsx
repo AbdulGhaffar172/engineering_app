@@ -12,7 +12,12 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {Dropdown} from 'react-native-element-dropdown';
 import Plus from '../../Components/Plus';
-import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import APIS from '../../lib/API';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const getWeekRange = date => {
   const startOfWeek = new Date(date);
@@ -25,31 +30,31 @@ const getWeekRange = date => {
     return d;
   });
 };
-const generateMonthGrid = (date) => {
+
+const generateMonthGrid = date => {
   const year = date.getFullYear();
   const month = date.getMonth();
 
   const firstDayOfMonth = new Date(year, month, 1);
   const lastDayOfMonth = new Date(year, month + 1, 0);
 
-  const startDay = firstDayOfMonth.getDay(); // Sunday = 0
-  const endDay = lastDayOfMonth.getDay(); // Saturday = 6
+  const startDay = firstDayOfMonth.getDay();
+  const endDay = lastDayOfMonth.getDay();
 
-  const daysBefore = startDay; // Days from previous month
-  const daysAfter = 6 - endDay; // Days from next month
+  const daysBefore = startDay;
+  const daysAfter = 6 - endDay;
 
   const gridStartDate = new Date(firstDayOfMonth);
   gridStartDate.setDate(firstDayOfMonth.getDate() - daysBefore);
 
   const totalDays = daysBefore + lastDayOfMonth.getDate() + daysAfter;
 
-  return Array.from({ length: totalDays }, (_, i) => {
+  return Array.from({length: totalDays}, (_, i) => {
     const d = new Date(gridStartDate);
     d.setDate(gridStartDate.getDate() + i);
     return d;
   });
 };
-
 
 const formatDate = date => {
   const day = date.getDate();
@@ -67,54 +72,42 @@ const filterDataByDate = (data, date) =>
 const FieldTask = ({navigation}) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [weekOffset, setWeekOffset] = useState(0);
-  const [monthOffset, setMonthOffset] = useState(0); // Added month offset
+  const [monthOffset, setMonthOffset] = useState(0);
   const [currentWeek, setCurrentWeek] = useState(getWeekRange(new Date()));
   const [time, setTime] = useState('week');
   const [showModal, setShowModal] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [scheduleData] = useState([
-    {
-      date: '2025-05-12',
-      profile: {name: 'John Doe', image: require('../../Asesst/boy.png')},
-      activity: 'Inspection',
-      time: '02:00 am',
-      color: '#AD94F3',
-      imgcolor: '#baaae5',
-    },
-    {
-      date: '2025-05-12',
-      profile: {name: 'Mike Ray', image: require('../../Asesst/boy.png')},
-      activity: 'Calibration',
-      time: '02:00 am',
-      color: '#F6C376',
-      imgcolor: '#baaae5',
-    },
-    {
-      date: '2025-05-13',
-      profile: {name: 'Jane Smith', image: require('../../Asesst/boy.png')},
-      activity: 'Checkup',
-      time: '03:35 am',
-      color: '#F6C376',
-      imgcolor: '#baaae5',
-    },
-    {
-      date: '2025-05-14',
-      profile: {name: 'Alice Brown', image: require('../../Asesst/boy.png')},
-      activity: 'Meeting',
-      time: '10:00 am',
-      color: '#FA859A',
-      imgcolor: '#baaae5',
-    },
-    {
-      date: '2025-05-16',
-      profile: {name: 'Tom Lee', image: require('../../Asesst/boy.png')},
-      activity: 'Review',
-      time: '01:00 pm',
-      color: '#7ED6DF',
-      imgcolor: '#baaae5',
-    },
-  ]);
+  const GetTasks = async () => {
+    try {
+      const response = await fetch(APIS.schedules, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: 'application/json',
+        },
+      });
+
+      const result = await response.json();
+      console.warn('✅ Tasks API Response:', result);
+
+      if (result?.data) {
+        setTasks(result.data);
+      } else {
+        setTasks([]);
+      }
+    } catch (error) {
+      console.warn('❌ Error fetching tasks:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetTasks();
+  }, []);
 
   useEffect(() => {
     setCurrentWeek(getWeekRange(selectedDate));
@@ -122,7 +115,7 @@ const FieldTask = ({navigation}) => {
 
   useEffect(() => {
     const newDate = new Date();
-    newDate.setDate(newDate.getDate() + weekOffset * 7 + monthOffset * 30); //handle month offset
+    newDate.setDate(newDate.getDate() + weekOffset * 7 + monthOffset * 30);
     setSelectedDate(newDate);
   }, [weekOffset, monthOffset]);
 
@@ -143,388 +136,361 @@ const FieldTask = ({navigation}) => {
     {label: 'Month', value: 'month'},
   ];
 
-  const getVerticalPosition = time => {
-    const timeParts = time.split(' ');
-    const hm = timeParts[0].split(':');
-    let hour = parseInt(hm[0], 10);
-    const minute = parseInt(hm[1], 10);
-    const ampm = timeParts[1];
+const getVerticalPosition = time => {
+  if (!time || typeof time !== 'string') return 0;
 
-    if (ampm === 'pm' && hour !== 12) {
-      hour += 12;
-    } else if (ampm === 'am' && hour === 12) {
-      hour = 0;
-    }
+  // API gives "HH:mm:ss" → split
+  const hm = time.split(':');
+  if (hm.length < 2) return 0;
 
-    const totalMinutes = hour * 60 + minute;
-    const position = (totalMinutes / 1440) * 400;
-    return position;
-  };
+  let hour = parseInt(hm[0], 10);
+  const minute = parseInt(hm[1], 10);
 
-  // Function to handle month change
+  if (isNaN(hour) || isNaN(minute)) return 0;
+
+  // total minutes since midnight
+  const totalMinutes = hour * 60 + minute;
+
+  // scale to container height (400 in your code)
+  return (totalMinutes / 1440) * 400;
+};
+
+
   const handleMonthChange = direction => {
     setMonthOffset(prevOffset => prevOffset + direction);
   };
 
-const hasAnyScheduleInWeek = currentWeek.some((day) => {
-  const daySchedule = filterDataByDate(scheduleData, day);
-  return daySchedule.length > 0;
-});
-const getScheduleItemBubbleStyle = (items) => ({
-  // height: 40,
-  height: hp('5%'),
-  // minWidth: 40,
-  minWidth: wp('10%'),
-  borderRadius: 20,
-  backgroundColor: items[0].color,
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: items.length === 1 ? 'center' : 'space-between',
-  paddingHorizontal: 6,
-});
-
+  const getScheduleItemBubbleStyle = items => ({
+    height: hp('5%'),
+    minWidth: wp('10%'),
+    borderRadius: 20,
+    backgroundColor: '#AD94F3',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: items.length === 1 ? 'center' : 'space-between',
+    paddingHorizontal: 6,
+  });
 
   return (
     <View>
-    <View style={styles.container}>
-      {/* Top Controls */}
-      <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+      <View style={styles.container}>
+        {/* Top Controls */}
+        <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+          {time === 'week' ? (
+            <View style={styles.weekNav}>
+              <TouchableOpacity onPress={() => setWeekOffset(w => w - 1)}>
+                <Ionicons name="chevron-back" size={15} color="white" />
+              </TouchableOpacity>
+              <Text style={{color: 'white'}}>{getCurrentWeekRangeText()}</Text>
+              <TouchableOpacity onPress={() => setWeekOffset(w => w + 1)}>
+                <Ionicons name="chevron-forward" size={15} color="white" />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.monthNav}>
+              <TouchableOpacity onPress={() => handleMonthChange(-1)}>
+                <Ionicons name="chevron-back" size={15} color="white" />
+              </TouchableOpacity>
+              <Text style={{color: 'white'}}>
+                {selectedDate.toLocaleDateString('en-US', {
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </Text>
+              <TouchableOpacity onPress={() => handleMonthChange(1)}>
+                <Ionicons name="chevron-forward" size={15} color="white" />
+              </TouchableOpacity>
+            </View>
+          )}
+          <Dropdown
+            style={styles.dropdown}
+            selectedTextStyle={styles.selectedTextStyle}
+            placeholderStyle={styles.placeholderStyle}
+            containerStyle={styles.containerStyle}
+            itemContainerStyle={styles.itemContainerStyle}
+            itemTextStyle={styles.itemTextStyle}
+            renderRightIcon={() => (
+              <MaterialIcons
+                name="arrow-drop-down"
+                size={15}
+                color="white"
+                style={styles.iconStyle}
+              />
+            )}
+            iconStyle={styles.iconStyle}
+            maxHeight={hp('20%')}
+            showsVerticalScrollIndicator={false}
+            value={time}
+            data={local_data}
+            valueField="value"
+            labelField="label"
+            placeholder="Select View"
+            onChange={e => setTime(e.value)}
+          />
+        </View>
+
+        {/* Weekly View */}
         {time === 'week' ? (
-          <View style={styles.weekNav}>
-            <TouchableOpacity onPress={() => setWeekOffset(w => w - 1)}>
-              <Ionicons name="chevron-back" size={15} color="white" />
-            </TouchableOpacity>
-            <Text style={{color: 'white'}}>{getCurrentWeekRangeText()}</Text>
-            <TouchableOpacity onPress={() => setWeekOffset(w => w + 1)}>
-              <Ionicons name="chevron-forward" size={15} color="white" />
-            </TouchableOpacity>
+          <View>
+            <View style={styles.daysContainer}>
+              {currentWeek.map((day, index) => {
+                const daySchedule = filterDataByDate(tasks, day);
+                const isActiveDay = isSameDay(day, selectedDate);
+
+                const groupedByTime = daySchedule.reduce((acc, item) => {
+                  if (!acc[item.startTime]) acc[item.startTime] = [];
+                  acc[item.startTime].push(item);
+                  return acc;
+                }, {});
+
+                const hasSchedule = Object.keys(groupedByTime).length > 0;
+
+                return (
+                  <View key={index}>
+                    <TouchableOpacity
+                      style={[styles.dayButton, isActiveDay && styles.selectedDay]}
+                      onPress={() => setSelectedDate(day)}>
+                      <View style={styles.dayBox}>
+                        <Text style={styles.dayOfWeek}>
+                          {day.toLocaleDateString('en-US', {
+                            weekday: 'short',
+                          }).charAt(0)}
+                        </Text>
+                        <Text style={styles.dayOfMonth}>{formatDate(day)}</Text>
+                      </View>
+                    </TouchableOpacity>
+
+                    <View style={styles.scheduleColumn}>
+                      {!hasSchedule && (
+                        <View style={styles.scheduleColumnBackground} />
+                      )}
+                      <View style={styles.verticalLineLong} />
+
+                      {Object.entries(groupedByTime).map(([time, items], i) => {
+                        const topPosition = getVerticalPosition(time);
+                        return (
+                          <TouchableOpacity
+                            key={i}
+                            style={[
+                              styles.scheduleItem,
+                              {
+                                position: 'absolute',
+                                top: topPosition - 15,
+                                left: -20,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                zIndex: 1,
+                              },
+                            ]}
+                            onPress={() => {
+                              setSelectedDate(day);
+                              setSelectedItems(items);
+                              setShowModal(true);
+                            }}>
+                            <View style={getScheduleItemBubbleStyle(items)}>
+                              {items.map((item, idx) => (
+                                <Image
+                                  key={idx}
+                                  source={require('../../Asesst/boy.png')}
+                                  style={[
+                                    styles.avatar,
+                                    {
+                                      borderColor: 'white',
+                                      borderWidth: 2,
+                                      marginLeft: idx === 0 ? 0 : -8,
+                                    },
+                                  ]}
+                                />
+                              ))}
+                              {items.length > 1 && (
+                                <View style={{marginLeft: 5, paddingHorizontal: 5}}>
+                                  <Text style={styles.scheduleActivityText}>
+                                    {items[0].description}
+                                  </Text>
+                                  <Text style={styles.scheduleTimeText}>
+                                    {items[0].startTime}
+                                  </Text>
+                                </View>
+                              )}
+                            </View>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
           </View>
         ) : (
-          <View style={styles.monthNav}>
-            <TouchableOpacity onPress={() => handleMonthChange(-1)}>
-              <Ionicons name="chevron-back" size={15} color="white" />
-            </TouchableOpacity>
-            <Text style={{color: 'white'}}>
-              {selectedDate.toLocaleDateString('en-US', {
-                month: 'short',
-                year: 'numeric',
-              })}
-            </Text>
-            <TouchableOpacity onPress={() => handleMonthChange(1)}>
-              <Ionicons name="chevron-forward" size={15} color="white" />
-            </TouchableOpacity>
-          </View>
-        )}
-        <Dropdown
-          style={styles.dropdown}
-          // showsVerticalScrollIndicator={false}
-          selectedTextStyle={styles.selectedTextStyle}
-          placeholderStyle={styles.placeholderStyle}
-          containerStyle={styles.containerStyle}
-          itemContainerStyle={styles.itemContainerStyle}
-          itemTextStyle={styles.itemTextStyle}
-          renderRightIcon={() => (
-            <MaterialIcons
-              name="arrow-drop-down"
-              size={15}
-              color="white"
-              style={styles.iconStyle}
-            />
-          )}
-          iconStyle={styles.iconStyle}
-          // maxHeight={200}
-          maxHeight={hp('20%')}
-          showsVerticalScrollIndicator={false}
-          value={time}
-          data={local_data}
-          valueField="value"
-          labelField="label"
-          placeholder="Select View"
-          onChange={e => setTime(e.value)}
-        />
-      </View>
-
-      {/* Weekly View */}
-      {time === 'week' ? (
-        <View>
-          <View style={styles.daysContainer}>
-            {currentWeek.map((day, index) => {
-  const daySchedule = filterDataByDate(scheduleData, day);
-  const isActiveDay = isSameDay(day, selectedDate);
-
-  const groupedByTime = daySchedule.reduce((acc, item) => {
-    if (!acc[item.time]) acc[item.time] = [];
-    acc[item.time].push(item);
-    return acc;
-  }, {});
-
-  const hasSchedule = Object.keys(groupedByTime).length > 0;
-
-  return (
-    <View key={index}>
-      {/* Day Selector Button */}
-      <TouchableOpacity
-        style={[
-          styles.dayButton,
-          isActiveDay && styles.selectedDay,
-        ]}
-        onPress={() => setSelectedDate(day)}
-      >
-        <View style={styles.dayBox}>
-          <Text style={styles.dayOfWeek}>
-            {day.toLocaleDateString('en-US', { weekday: 'short' }).charAt(0)}
-          </Text>
-          <Text style={styles.dayOfMonth}>{formatDate(day)}</Text>
-        </View>
-      </TouchableOpacity>
-
-      {/* Schedule Column */}
-      <View style={styles.scheduleColumn}>
-        {/* Background highlight only if no schedule */}
-        {!hasSchedule && (
-          <View style={styles.scheduleColumnBackground} />
-        )}
-
-        {/* Always render vertical line */}
-        <View style={styles.verticalLineLong} />
-
-        {/* Schedule Items */}
-        {Object.entries(groupedByTime).map(([time, items], i) => {
-          const topPosition = getVerticalPosition(time);
-          return (
-            <TouchableOpacity
-              key={i}
-              style={[
-                styles.scheduleItem,
-                {
-                  position: 'absolute',
-                  top: topPosition - 15,
-                  left: -20,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  zIndex: 1,
-                },
-              ]}
-              onPress={() => {
-                setSelectedDate(day);
-                setSelectedItems(items);
-                setShowModal(true);
-              }}
-            >
-              <View style={getScheduleItemBubbleStyle(items)}>
-                {items.map((item, idx) => (
-                  <Image
-                    key={idx}
-                    source={item.profile.image}
-                    style={[
-                      styles.avatar,
-                      {
-                        borderColor: 'white',
-                        borderWidth: 2,
-                        marginLeft: idx === 0 ? 0 : -8,
-                      },
-                    ]}
-                  />
-                ))}
-
-                {items.length > 1 && (
-                  <View style={{ marginLeft: 5, paddingHorizontal: 5 }}>
-                    <Text style={styles.scheduleActivityText}>
-                      {items[0].activity}
-                    </Text>
-                    <Text style={styles.scheduleTimeText}>
-                      {items[0].time}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-    </View>
-  );
-})}
-
-          </View>
-        </View>
-      ) : (
-        <View style={{paddingTop: 10}}>
-          {/* Weekday Headers */}
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              paddingHorizontal: 10,
-              // height: 54,
-              height: hp('5.5%'),
-              backgroundColor: '#F2F2F2',
-              alignItems: 'center',
-              borderRadius: 15,
-            }}>
-            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-              <Text
-                key={i}
-                style={{
-                  // width: 30,
-                  width: wp('9.5%'),
-                  textAlign: 'center',
-                  fontWeight: '600',
-                  color: '#000000',
-                  // fontSize: 16,
-                  fontSize: hp('1.98%'),
-                  fontFamily: 'Manrope',
-                }}>
-                {d}
-              </Text>
-            ))}
-          </View>
-
-          {/* Month Grid */}
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              paddingHorizontal: 5,
-              marginTop: 10,
-            }}>
-            {generateMonthGrid(selectedDate).map((date, index) => {
-              const day = date.getDate();
-              const isCurrentMonth =
-                date.getMonth() === selectedDate.getMonth();
-              const matchedData = scheduleData.filter(item =>
-                isSameDay(new Date(item.date), date),
-              );
-              const match = matchedData[0];
-
-              return (
-                <View
-                  key={index}
-                  style={{
-                    // width: wp('10.97%'),
-                    width: '14.28%',
-                    alignItems: 'center',
-                    marginVertical: 5,
-                  }}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setSelectedDate(date);
-                      if (matchedData.length > 0) {
-                        setSelectedItems(matchedData);
-
-                        setShowModal(true);
-                      }
-                    }}
-                    style={{
-                      // width: 30,
-                      width: wp('8%'),
-                      // height: 30,
-                      height: hp('3.7%'),
-                      borderRadius: 15,
-                      backgroundColor: match ? match.color : 'transparent',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      opacity: isCurrentMonth ? 1 : 0.4,
-                    }}>
-                    <Text
-                      style={{
-                        color: match ? 'white' : '#333',
-                        fontWeight: '600',
-                        // fontSize: 14,
-                        fontSize: hp('1.75%'),
-                        fontFamily: 'Manrope',
-                      }}>
-                      {day}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-      )}
-
-      {/* Modal */}
-      <Modal visible={showModal} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+          <View style={{paddingTop: 10}}>
             <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'space-between',
+                paddingHorizontal: 10,
+                height: hp('5.5%'),
+                backgroundColor: '#F2F2F2',
                 alignItems: 'center',
-                marginBottom: 30,
+                borderRadius: 15,
               }}>
-              <Text style={{color: 'black', fontWeight: '500', fontSize: hp('1.75%')}}>
-                {selectedDate.toLocaleDateString('en-US', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </Text>
-              <View
-                style={{
-                  // width: 20,
-                  width: wp('5%'),
-                  // height: 20,
-                  height: hp('2.5%'),
-                  backgroundColor: '#F2F2F2',
-                  borderRadius: 10,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
-                <Ionicons
-                  name="close"
-                  size={15}
-                  color="black"
-                  onPress={() => setShowModal(false)}
-                />
-              </View>
+              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+                <Text
+                  key={i}
+                  style={{
+                    width: wp('9.5%'),
+                    textAlign: 'center',
+                    fontWeight: '600',
+                    color: '#000000',
+                    fontSize: hp('1.98%'),
+                    fontFamily: 'Manrope',
+                  }}>
+                  {d}
+                </Text>
+              ))}
             </View>
-            <FlatList
-              data={selectedItems}
-              keyExtractor={(_, index) => index.toString()}
-              renderItem={({item}) => (
-                <TouchableOpacity
-                  style={[styles.modalItem, {backgroundColor: item.color}]}>
+
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                paddingHorizontal: 5,
+                marginTop: 10,
+              }}>
+              {generateMonthGrid(selectedDate).map((date, index) => {
+                const day = date.getDate();
+                const isCurrentMonth = date.getMonth() === selectedDate.getMonth();
+                const matchedData = tasks.filter(item =>
+                  isSameDay(new Date(item.date), date),
+                );
+                const match = matchedData[0];
+
+                return (
                   <View
-                    style={[
-                      {
-                        // width: 40,
-                        width: wp('10.2%'),
-                        // height: 40,
-                        height: hp('5%'),
+                    key={index}
+                    style={{
+                      width: '14.28%',
+                      alignItems: 'center',
+                      marginVertical: 5,
+                    }}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setSelectedDate(date);
+                        if (matchedData.length > 0) {
+                          setSelectedItems(matchedData);
+                          setShowModal(true);
+                        }
+                      }}
+                      style={{
+                        width: wp('8%'),
+                        height: hp('3.7%'),
+                        borderRadius: 15,
+                        backgroundColor: match ? '#AD94F3' : 'transparent',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        borderRadius: 10,
-                        marginRight: 10,
-                      },
-                      {backgroundColor: item.imgcolor},
-                    ]}>
-                    <Image
-                      source={item.profile.image}
-                      style={styles.modalAvatar}
-                    />
+                        opacity: isCurrentMonth ? 1 : 0.4,
+                      }}>
+                      <Text
+                        style={{
+                          color: match ? 'white' : '#333',
+                          fontWeight: '600',
+                          fontSize: hp('1.75%'),
+                          fontFamily: 'Manrope',
+                        }}>
+                        {day}
+                      </Text>
+                    </TouchableOpacity>
                   </View>
-                  <View>
-                    <Text style={styles.modalText}>{item.profile.name}</Text>
-                    <Text style={styles.modalText1}>
-                      {item.activity} at {item.time}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              )}
-            />
+                );
+              })}
+            </View>
           </View>
-        </View>
-      </Modal>
-    </View>
-    <View style={{ marginTop: 3,alignSelf:'flex-end'}}>
-    <Plus onPress={()=>navigation.navigate('CreateTask')}/>
-    </View>
+        )}
+
+        {/* Modal */}
+        <Modal visible={showModal} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 30,
+                }}>
+                <Text
+                  style={{
+                    color: 'black',
+                    fontWeight: '500',
+                    fontSize: hp('1.75%'),
+                  }}>
+                  {selectedDate.toLocaleDateString('en-US', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </Text>
+                <View
+                  style={{
+                    width: wp('5%'),
+                    height: hp('2.5%'),
+                    backgroundColor: '#F2F2F2',
+                    borderRadius: 10,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}>
+                  <Ionicons
+                    name="close"
+                    size={15}
+                    color="black"
+                    onPress={() => setShowModal(false)}
+                  />
+                </View>
+              </View>
+              <FlatList
+                data={selectedItems}
+                keyExtractor={(_, index) => index.toString()}
+                renderItem={({item}) => (
+                  <TouchableOpacity
+                    style={[styles.modalItem, {backgroundColor: '#AD94F3'}]}>
+                    <View
+                      style={[
+                        {
+                          width: wp('10.2%'),
+                          height: hp('5%'),
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          borderRadius: 10,
+                          marginRight: 10,
+                        },
+                        {backgroundColor: '#baaae5'},
+                      ]}>
+                      <Image
+                        source={require('../../Asesst/boy.png')}
+                        style={styles.modalAvatar}
+                      />
+                    </View>
+                    <View>
+                      <Text style={styles.modalText}>{item.resourceName}</Text>
+                      <Text style={styles.modalText1}>
+                        {item.description} at {item.startTime}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
+              />
+            </View>
+          </View>
+        </Modal>
+      </View>
+      <View style={{marginTop: 3, alignSelf: 'flex-end'}}>
+        <Plus onPress={() => navigation.navigate('CreateTask')} />
+      </View>
     </View>
   );
 };
+
+export default FieldTask;
 
 const styles = StyleSheet.create({
   container: {
@@ -806,4 +772,4 @@ const styles = StyleSheet.create({
   // },
 });
 
-export default FieldTask;
+
