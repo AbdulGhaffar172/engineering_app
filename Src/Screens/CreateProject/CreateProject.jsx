@@ -45,6 +45,7 @@ const Client = [
 
 const CreateProject = ({ navigation }) => {
   const [title, setTitle] = useState('');
+  const [number, setNumber] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [description, setDescription] = useState('');
@@ -370,10 +371,20 @@ if (response.ok && result.data) {
 
             }} />}
         />
-        {/* <CompanyDropDown placeholder={'Select Company'} title={'Company'} company={companies} icon={ <Image
-                  source={require('../../Asesst/company.png')}
-                  style={styles.icon}
-                />}/> */}
+        <InputwTitle
+          title={'Project No'}
+          placeholder={'SDF4536'}
+          onChangeText={setNumber}
+          value={number}
+          icon={<Image source={require('../../Asesst/task1.png')} style={{
+            // width:20,
+            width:wp('5.3%'),
+            //  height:18,
+             height:hp('2.2%'),
+
+            }} />}
+        />
+
                 
                 <InputWithDropdown
             title={"Company"}

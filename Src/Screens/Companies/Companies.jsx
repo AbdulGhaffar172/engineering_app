@@ -7,7 +7,8 @@ import {
   TouchableOpacity, 
   ActivityIndicator // ✅ import
 } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import HeaderwTitle from '../../Components/HeaderwTitle';
@@ -45,9 +46,11 @@ const Companies = ({ navigation }) => {
     }
   };
 
-  useEffect(() => {
-    GetCompanies();
-  }, []);
+ useFocusEffect(
+  useCallback(() => {
+    GetCompanies();  // 🔄 fetch whenever screen is focused
+  }, [])
+);
 
   return (
     <View style={{

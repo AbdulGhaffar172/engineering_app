@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, FlatList, ScrollView, ActivityIndicator } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import CustomHeader from '../../../Components/CustomHeader';
 import ProjectList from '../../../Components/ProjectList';
 import Plus from '../../../Components/Plus';
@@ -37,9 +38,11 @@ const UserTasks = () => {
     }
   };
 
-  useEffect(() => {
-    GetTasks();
-  }, []);
+  useFocusEffect(
+  useCallback(() => {
+    GetTasks();  // 🔄 fetch whenever screen is focused
+  }, [])
+);
 
   const recentlyViewed = tasks.slice(0, 2);
 

@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, FlatList, ScrollView , ActivityIndicator} from 'react-native'
-import React,{useState, useEffect} from 'react'
+import React, { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 
 import { useNavigation } from '@react-navigation/native';
 import CustomHeader from '../../../Components/CustomHeader';
@@ -37,11 +38,13 @@ const Projects = () => {
     }
   };
 
-  useEffect(() => {
-    GetProjects();
-  }, []);
+ useFocusEffect(
+  useCallback(() => {
+    GetProjects();  // 🔄 fetch whenever screen is focused
+  }, [])
+);
 
-  const recentlyViewed = projects.slice(0, 5);
+  const recentlyViewed = projects.slice(0, 2);
   return (
     <View style={{ flex: 1,padding:20 }}>
         

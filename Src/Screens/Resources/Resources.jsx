@@ -10,7 +10,8 @@ import {
   Alert,
   ActivityIndicator
 } from "react-native";
-import React, { useState, useEffect } from "react";
+import React, { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import AntDesign from "react-native-vector-icons/AntDesign";
 import Entypo from "react-native-vector-icons/Entypo";
 import HeaderwTitle from "../../Components/HeaderwTitle";
@@ -49,9 +50,11 @@ const Resources = ({ navigation }) => {
     }
   };
 
-  useEffect(() => {
-    GetResource();
-  }, []);
+ useFocusEffect(
+  useCallback(() => {
+    GetResource();  // 🔄 fetch whenever screen is focused
+  }, [])
+);
 
   // ✅ Delete API call
   const handleDeleteResource = async (item) => {

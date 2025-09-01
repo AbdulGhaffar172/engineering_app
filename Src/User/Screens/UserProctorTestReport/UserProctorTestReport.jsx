@@ -12,7 +12,7 @@ import Fontisto from 'react-native-vector-icons/Fontisto';
 import { TextInput } from 'react-native-gesture-handler';
 import DateTimePicker from '@react-native-community/datetimepicker';
 const UserProctorTestReport = ({navigation}) => {
-    const [sampled, setSampled] = useState('');
+const [sampled, setSampled] = useState(new Date());
 const [sampleLocation, setSampleLocation] = useState('');
 const [materialAppearance, setMaterialAppearance] = useState('');
 const [showSamplePicker, setShowSamplePicker] = useState(false);
@@ -78,7 +78,7 @@ const [ref, setRef] = useState('');
                                         </View>
 
                                          <View style={{marginVertical:20, backgroundColor:'white', borderRadius:20, padding:20}}>
-<View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+<View style={{flexDirection: 'row', justifyContent: 'space-between', marginBottom:10}}>
   {/* Sample Date */}
   <View style={styles.dateInput}>
     <View
@@ -93,7 +93,7 @@ const [ref, setRef] = useState('');
       style={styles.dateButton}
       onPress={() => setShowSamplePicker(true)}>
       <Text style={styles.dateText}>
-        {sampled ? sampled.toLocaleDateString('en-GB') : 'Select Date'}
+        {sampled.toLocaleDateString('en-GB')}
       </Text>
       <Image
         source={require('../../../Asesst/Calender.png')}

@@ -5,7 +5,8 @@ import {
   View,
   ActivityIndicator, // ✅ import
 } from "react-native";
-import React, { useEffect, useState } from "react";
+import React, { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import HeaderwTitle from "../../Components/HeaderwTitle";
 import ClientComponent from "../../Components/ClientComponent";
 import {
@@ -44,9 +45,11 @@ const Client = ({ navigation }) => {
     }
   };
 
-  useEffect(() => {
-    GetClient();
-  }, []);
+useFocusEffect(
+  useCallback(() => {
+    GetClient();  // 🔄 fetch whenever screen is focused
+  }, [])
+);
 
   return (
     <View style={{ flex: 1, padding: 20 }}>

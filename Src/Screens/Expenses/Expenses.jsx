@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, TextInput, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import HeaderwTitle from '../../Components/HeaderwTitle'
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -40,9 +41,11 @@ const Expenses = ({navigation}) => {
     }
   };
 
-  useEffect(() => {
-    GetExpenses();
-  }, []);
+  useFocusEffect(
+  useCallback(() => {
+    GetExpenses();  // 🔄 fetch whenever screen is focused
+  }, [])
+);
 
   const local_data = [
     { id: 1, label: 'All', value: 'All' },

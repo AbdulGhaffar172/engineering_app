@@ -1,7 +1,7 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 import React from 'react'
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
-const InputbgWhite = ({ title, placeholder}) => {
+const InputbgWhite = ({ title, placeholder, value, onChangeText}) => {
   return (
     <View style={{margin:0}}>
 
@@ -13,7 +13,10 @@ const InputbgWhite = ({ title, placeholder}) => {
         width:wp('70%'),
         //  height:48,
          height: hp('5.3%'),
-         }}/>
+         }}
+         value={value}
+         onChangeText={onChangeText}
+         />
     </View>
   )
 }

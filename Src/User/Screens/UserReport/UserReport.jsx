@@ -54,6 +54,52 @@ const UserReport = ({navigation}) => {
        const [maxDensity, setMaxDensity] = useState('');
   const [optMoisture, setOptMoisture] = useState('');
 
+   const [location, setLocation] = useState('');
+    const [elev, setElev] = useState('');
+     const [Moisture, setMoisture] = useState('');
+      const [Density, setDensity] = useState('');
+
+      // Inside UserReport component
+
+const [testResults, setTestResults] = useState([]);  // instead of fixed data array
+
+const handleSaveTest = () => {
+  console.warn('location', location);
+  console.warn('location', elev);
+  console.warn('location', Moisture);
+  console.warn('location', Density);
+  if (!Density || !maxDensity) return;
+
+  // Calculate compact %
+  const compact = ((parseFloat(Density) / parseFloat(maxDensity)) * 100).toFixed(1);
+
+  const required = 95.0;
+  const status = parseFloat(compact) >= required ? "Pass" : "Fail";
+
+  const newEntry = {
+    id: Date.now(),   // unique id
+    Test: (testResults.length + 1).toString(),
+    Location: location,
+    Elev: elev,
+    Moist: Moisture,
+    Dens: Density,
+    Compact: compact,
+    Required: required.toString(),
+    Status: status
+  };
+
+  setTestResults([...testResults, newEntry]);
+
+  // Clear inputs
+  setLocation('');
+  setMoisture('');
+  setDensity('');
+  setElev('');
+
+  setModalVisible1(false);
+};
+
+
  const pincodes = [
     { 
       label: '250001(Dark gray / brown silty)', 
@@ -242,20 +288,27 @@ const UserReport = ({navigation}) => {
             </Text>
             <TextInput style={styles.field1} placeholder='' placeholderTextColor={'#BDBDBD'}/>
         </View>
-        <View style={{flex:1, marginTop:20, backgroundColor:'white', borderRadius:20, paddingHorizontal:20, paddingTop:10, height:hp('36%'), width:wp('90%'), alignItems:'center', justifyContent:'center'   }} >
-       <View style={{ 
-  flex: 1, 
-  marginTop: 20, 
-  backgroundColor: 'white', 
-  borderRadius: 20, 
-  paddingHorizontal: 20, 
-  paddingTop: 10, 
-  width: wp('90%')
-}}>
-  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10, justifyContent: 'space-between' }}>
-    <Text style={styles.Topic}>
-      Test Result:
-    </Text>
+       <View
+  style={{
+    marginTop: 20,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    width: wp('90%'),
+    // ✅ dynamic height
+    maxHeight: hp('36%'),
+  }}
+>
+  <View
+    style={{
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 10,
+      justifyContent: 'space-between',
+    }}
+  >
+    <Text style={styles.Topic}>Test Result:</Text>
     <AddButton
       title="Add"
       icon={<AntDesign name="plus" size={hp('1.2%')} color="white" />}
@@ -263,30 +316,35 @@ const UserReport = ({navigation}) => {
     />
   </View>
 
-  <FlatList
-    data={data}
-    keyExtractor={(item) => item.id.toString()}
-    renderItem={({ item, index }) => (
-      <TestReport
-        index={index}
-        Test={item.Test}
-        Location={item.Location}
-        Elev={item.Elev}
-        Moist={item.Moist}
-        Dens={item.Dens}
-        Compact={item.Compact}
-        Required={item.Required}
-        Status={item.Status}
-      />
-    )}
-    nestedScrollEnabled={true}   // 🔑 allows scroll inside parent ScrollView
-    scrollEnabled={true}
-    showsVerticalScrollIndicator={true}
-    contentContainerStyle={{ paddingBottom: 20 }}
-  />
+  {testResults.length === 0 ? (
+    // If no data → don’t render FlatList at all
+    <Text style={{ color: 'gray', fontSize: hp('1.5%'), textAlign: 'center', marginVertical: 10 }}>
+      No test results yet
+    </Text>
+  ) : (
+    <FlatList
+      data={testResults}
+      keyExtractor={(item) => item.id.toString()}
+      renderItem={({ item, index }) => (
+        <TestReport
+          index={index}
+          Test={item.Test}
+          Location={item.Location}
+          Elev={item.Elev}
+          Moist={item.Moist}
+          Dens={item.Dens}
+          Compact={item.Compact}
+          Required={item.Required}
+          Status={item.Status}
+        />
+      )}
+      nestedScrollEnabled={true}
+      showsVerticalScrollIndicator={true}
+      contentContainerStyle={{ paddingBottom: 20 }}
+    />
+  )}
 </View>
 
-        </View>
       <View style={{ borderRadius:20, padding:20}}>
         <View style={{flexDirection:'row', justifyContent:'space-between'}}>
             <Text style={styles.Topic1}>
@@ -372,13 +430,13 @@ const UserReport = ({navigation}) => {
                <View style={{marginTop:20, backgroundColor:'white', borderRadius:20, paddingHorizontal:20, paddingVertical:10}}>
                 <View style={{borderRadius:20, backgroundColor:'#F2F2F2', paddingHorizontal:20, paddingTop:10}}>
                 {/* <InputbgWhite title={'Test'} placeholder={'01'}/> */}
-                <InputbgWhite title={'Location'} placeholder={'Retention Pond Area'}/>
-                <InputbgWhite title={'Moist(%)'} placeholder={'11.5'}/>
-                <InputbgWhite title={'Dry dens(PCF)'} placeholder={'11.5'}/>
-                <InputbgWhite title={'Elev'} placeholder={'1.15'}/>
+                <InputbgWhite title={'Location'} placeholder={'Retention Pond Area'} value={location} onChangeText={setLocation}/>
+                <InputbgWhite title={'Moist(%)'} placeholder={'11.5'} value={Moisture} onChangeText={setMoisture}/>
+                <InputbgWhite title={'Dry dens(PCF)'} placeholder={'11.5'} value={Density} onChangeText={setDensity}/>
+                <InputbgWhite title={'Elev'} placeholder={'1.15'} value={elev} onChangeText={setElev}/>
                 </View>
                 <View style={{width:'50%', alignSelf:'center', marginTop:20}}>
-                    <CustomButton name={'Save'} onPress={() => setModalVisible1(false)}/>
+                    <CustomButton name={'Save'} onPress={() => {handleSaveTest(); }}/>
                 {/* <Button title={'Save'} onPress={() => setModalVisible(false)}/> */}
                     </View>
                 </View>
