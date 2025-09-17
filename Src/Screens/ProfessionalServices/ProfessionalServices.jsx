@@ -28,7 +28,7 @@ const ProfessionalServices = ({ onChangeEntries }) => {
   const GetServices = async () => {
     try {
       setLoading(true);
-      const response = await fetch(APIS.servicesData, {
+      const response = await fetch(APIS.professionalservices, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${global.UserToken}`,

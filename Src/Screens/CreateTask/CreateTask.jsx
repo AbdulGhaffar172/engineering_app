@@ -9,12 +9,14 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import HeaderwTitle from "../../Components/HeaderwTitle";
 import CustomButton from "../../Components/CustomButton";
 import InputwTitle from "../../Components/InputwTitle";
 import { MultiSelect } from 'react-native-element-dropdown';
+import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
+import { WebView } from 'react-native-webview';
 import LinearGradient from "react-native-linear-gradient";
 import {
   widthPercentageToDP as wp,
@@ -27,103 +29,238 @@ import MaterialIcons from "react-native-vector-icons/MaterialIcons"
 
 import DateTimePicker from '@react-native-community/datetimepicker';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import Location from "../../Components/Location";
 const CreateTask = ({ navigation }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [calendarVisible, setCalendarVisible] = useState(false);
   const [selectedDate, setSelectedDate] = useState("");
 
+  const [attachments, setAttachments] = useState([]);
+
   // Form states
-  const [taskTitle, setTaskTitle] = useState("");
-  const [taskType, setTaskType] = useState(null);
-  const [manager, setManager] = useState(null);
-  const [project, setProject] = useState(null);
+  // const [taskTitle, setTaskTitle] = useState("");
+  const [taskType, setTaskType] = useState([]);
+  const [manager, setManager] = useState([]);
+  const [project, setProject] = useState([]);
   const [resources, setResources] = useState([]);   // all resources
 const [selectedResource, setSelectedResource] = useState(null);
   const [description, setDescription] = useState("");
 
+   const [selectedAddress, setSelectedAddress] = useState('');
+    const [mapModalVisible, setMapModalVisible] = useState(false);
+const [selectedCoords, setSelectedCoords] = useState(null);
 
   const [loading, setLoading] = useState(false);
 
-  const GetResources = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(APIS.resourcesData, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${global.UserToken}`,
-          Accept: "application/json",
-        },
-      });
-      const result = await response.json();
-      console.warn("✅ API Response Services:", result);
+    const handleMapMessage = (event) => {
+  const { lat, lng } = JSON.parse(event.nativeEvent.data);
+  setSelectedCoords({ lat, lng });
+  getAddressFromCoords(lat, lng);  // Fetch the address
+  setMapModalVisible(false);
+};
 
-      if (result) {
-        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
-        const formatted = Object.entries(result).map(([id, label]) => ({
-          id,
-          label,
-        }));
-        setResources(formatted);
-      } else {
-        setResources([]);
-      }
-    } catch (error) {
-      console.warn("❌ Error fetching services:", error);
-    } finally {
-      setLoading(false);
+   const mapHTML = `
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      <style>
+        html, body, #map { height: 100%; margin: 0; padding: 0; }
+      </style>
+    </head>
+    <body>
+      <div id="map"></div>
+      <script>
+        let map;
+        let marker;
+
+        function initializeMap(lat, lng) {
+          map = L.map('map').setView([lat, lng], 15);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+          
+          marker = L.marker([lat, lng]).addTo(map);
+          
+          map.on('click', function(e) {
+            if (marker) map.removeLayer(marker);
+            marker = L.marker(e.latlng).addTo(map);
+            window.ReactNativeWebView.postMessage(JSON.stringify(e.latlng));
+          });
+        }
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            function(position) {
+              initializeMap(position.coords.latitude, position.coords.longitude);
+            },
+            function(error) {
+              console.warn('Geolocation error:', error);
+              // fallback to default location if geolocation fails
+              initializeMap(51.5074, -0.1278); // London
+            }
+          );
+        } else {
+          // Geolocation not supported
+          initializeMap(51.5074, -0.1278); // fallback
+        }
+      </script>
+    </body>
+  </html>
+`;
+  const getAddressFromCoords = async (lat, lng) => {
+  try {
+    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`, {
+  headers: {
+    'User-Agent': 'Engineering_App/1.0 (abdulghaffar3230@gmail.com)',
+  },
+});
+
+    const data = await response.json();
+
+    if (data && data.display_name) {
+      setSelectedAddress(data.display_name);
+    } else {
+      setSelectedAddress('Address not found');
     }
-  };
+  } catch (error) {
+    console.error('Reverse geocoding failed:', error);
+    setSelectedAddress('Error fetching address');
+  }
+};
+const toSlug = (str = "") =>
+  str
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "");
 
-  useEffect(() => {
-    GetResources();
-  }, []);
+   const [loadingResources, setLoadingResources] = useState(false);
+
+const GetResources = async (selectedProject) => {
+  if (!selectedProject?.slug) return;
+
+  try {
+    setLoadingResources(true);
+    setResources([]);
+
+    const response = await fetch(`${APIS.resourcesData}/${selectedProject.slug}`);
+    console.warn("📡 Response Status:", response.status);
+
+    const rawText = await response.text();
+    console.warn("📜 Raw Response Text:", rawText);
+
+    const data = JSON.parse(rawText);
+    console.warn("✅ Parsed JSON:", data);
+
+    let resourceArray = [];
+
+    if (Array.isArray(data)) {
+      if (data.length && data[0].id && data[0].name) {
+        // ✅ Shape: [{id:113, name:"John"}]
+        resourceArray = data.map((item, index) => ({
+          id: item.id.toString(),
+          label: item.name,
+          _index: index,
+        }));
+      } else {
+        // ✅ Shape: [{113: "John"}]
+        resourceArray = data.map((item, index) => {
+          const [id, label] = Object.entries(item)[0];
+          return { id, label, _index: index };
+        });
+      }
+    }
+
+    console.warn("🎯 Final Resource Array:", resourceArray);
+    setResources(resourceArray);
+  } catch (error) {
+    console.warn("❌ Error fetching resources:", error);
+  } finally {
+    setLoadingResources(false);
+  }
+};
+
 
   const handleDayPress = (day) => {
     setSelectedDate(day.dateString);
     setCalendarVisible(false);
   };
 
-  // Dropdown data
-  const TaskType = [
-    { label: "Installation", value: "Installation", id: 1 },
-    { label: "Repair", value: "Repair", id: 2 },
-    { label: "Inspection", value: "Inspection", id: 3 },
-    { label: "Maintenance", value: "Maintenance", id: 4 },
-  ];
-  const Manager = [
-    { label: "John", value: "John", id: 1 },
-    { label: "Roger", value: "Roger", id: 2 },
-    { label: "Ghaffar", value: "Ghaffar", id: 3 },
-  ];
-  const Project = [
-    { label: "Wellfare System", value: "Wellfare System", id: 1 },
-    { label: "Engineering App", value: "Engineering App", id: 2 },
-  ];
+
+   const pickDocument = async () => {
+           try {
+             const [file] = await pick({
+               allowMultiSelection: false,
+               type: [types.allFiles],
+             });
+         
+             if (!file || !file.uri) {
+               Alert.alert('Error', 'No file selected');
+               return;
+             }
+         
+             // Extract a valid file name from various fallback sources
+             const fileName =
+               (file.name && file.name.trim()) ||
+               (file.fileName && file.fileName.trim()) ||
+               file.uri.split('/').pop() ||
+               'Document';
+         
+             const [localCopy] = await keepLocalCopy({
+               files: [{ uri: file.uri, fileName: fileName }],
+               destination: 'cachesDirectory',
+             });
+         
+             const newAttachment = {
+               uri: localCopy.uri,
+               name: fileName, // <-- this will now be reliably populated
+               date: `Added ${new Date().toLocaleDateString('en-GB', {
+                 day: 'numeric',
+                 month: 'short',
+                 year: 'numeric',
+               })}`,
+               icon: require('../../Asesst/pdf.png'),
+             };
+         
+             setAttachments(prev => [...prev, newAttachment]);
+           } catch (err) {
+             if (err.name === 'USER_CANCELED') return;
+             console.error('Picker error:', err);
+             Alert.alert('Error', 'Failed to pick document');
+           }
+         };
+  
+         const removeAttachment = (indexToRemove) => {
+      setAttachments(prev => prev.filter((_, index) => index !== indexToRemove));
+    };
+
    useEffect ( () =>  {
     console.warn('UserToken', global.UserToken)
    })
 const Tasks = async () => {
   console.warn("📌 Submitting with values:");
-  console.warn("TaskTitle:", taskTitle);
-  console.warn("TaskType ID:", taskType?.id);
-  console.warn("Manager ID:", manager?.id);
-  console.warn("Project ID:", project?.id);
-  console.warn("Resource ID:", resources?.id); // ✅ now correct
+  console.warn("address", selectedAddress);
+  console.warn("TaskType ID:", selectedtype?.id);
+  console.warn("Manager ID:", selectedmanager?.id);
+  console.warn("Project ID:", selectedProject?.id);
+  console.warn("Resource ID:", resources?.id); 
   console.warn("Date:", selectedDate);
   console.warn('Start', formatTime(startTime)+ ":00" );
   console.warn('End', formatTime(endTime)+ ":00");
   console.warn("Description:", description);
-
+  console.warn("attachments", attachments)
   if (
-    !taskTitle ||
-    !taskType?.id ||
-    !manager?.id ||
-    !project?.id ||
+    !selectedAddress ||
+    !selectedtype?.id ||
+    !selectedmanager?.id ||
+    !selectedProject?.id ||
     !selectedResource?.id || 
     !selectedDate ||
     !startTime||
     !endTime||
-    !description
+    !description||
+    !attachments
   ) {
     Alert.alert("Error", "All fields are required.");
     return;
@@ -131,18 +268,30 @@ const Tasks = async () => {
 
   try {
     let formData = new FormData();
-    formData.append("title", taskTitle);
-    formData.append("type", taskType.id);
-    formData.append("manager_id", manager.id);
-    formData.append("project_id", project.id);
+    formData.append("address", selectedAddress || "");
+    formData.append("task_list_id", selectedtype.id);
+    formData.append("manager_id", selectedmanager.id);
+    // formData.append("project_id", selectedProject.id);
     formData.append("project_resource_id", selectedResource.id);
     formData.append("assigned_date", selectedDate);
     formData.append('start_time', formatTime(startTime)+ ":00");
     formData.append('end_time', formatTime(endTime)+ ":00");
     formData.append("description", description);
-    formData.append("company_id", 1);
+    // formData.append("company_id", 1);
     formData.append("status", 1);
-    formData.append("is_active", 1);
+    // formData.append("is_active", 1);
+     if (attachments?.length > 0) {
+      attachments
+        .filter(file => file?.uri)
+        .forEach((file, i) => {
+          const isPdf = file.name?.toLowerCase().endsWith(".pdf");
+          formData.append(`files[]`, {
+            uri: file.uri,
+            type: isPdf ? "application/pdf" : "image/jpeg",
+            name: file.name || `file_${i}.${isPdf ? "pdf" : "jpg"}`,
+          });
+        });
+    }
 
 
    const response = await fetch(APIS.tasks, {
@@ -192,6 +341,117 @@ try {
       .toString()
       .padStart(2, '0')}`;
   };
+    const [selectedtype, setSelectedType] = useState(null);
+   const GetTypes = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.tasktype,{
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Type:", result);
+
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setTaskType(formatted);
+      } else {
+        setTaskType([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetTypes();
+  }, []);
+
+   const [selectedmanager, setSelectedManager] = useState(null);
+   const GetManagers = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.taskmanagers,{
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Type:", result);
+
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setManager(formatted);
+      } else {
+        setManager([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetManagers();
+  }, []);
+
+   const [selectedProject, setSelectedProject] = useState(null);
+   console.warn("🌀 Render CreateTask, selectedProject =", selectedProject);
+   console.warn('Project Slug', selectedProject?.slug);
+
+  const GetProjects = async () => {
+  try {
+    setLoading(true);
+    const response = await fetch(APIS.dropdownprojects, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${global.UserToken}`,
+        Accept: "application/json",
+      },
+    });
+    const result = await response.json();
+    console.warn("✅ API Response Projects:", result);
+
+    if (result) {
+      // Convert { "2": "Engineering App" } → [{ id: "2", label: "Engineering App", slug: "engineering-app" }]
+      const formatted = Object.entries(result).map(([id, label]) => {
+        const slug = toSlug(label); // 🔥 generate slug from label
+        return { id, label, slug };
+      });
+      setProject(formatted);
+    } else {
+      setProject([]);
+    }
+  } catch (error) {
+    console.warn("❌ Error fetching projects:", error);
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+  useEffect(() => {
+    GetProjects();
+  }, []);
+
+
+
 
   return (
     <View style={{ flex: 1, padding: 20, alignItems: "center" }}>
@@ -202,7 +462,7 @@ try {
       <ScrollView>
         <View style={styles.container}>
           {/* Task Title */}
-          <InputwTitle
+          {/* <InputwTitle
             title={"Task Title"}
             placeholder={"Pipe installation"}
             value={taskTitle}
@@ -213,8 +473,7 @@ try {
                 style={{ width: wp("5.3%"), height: hp("2.2%") }}
               />
             }
-          />
-
+          /> */}
           {/* Task Type */}
           <InputWithDropdown
             title={"Task Type"}
@@ -225,8 +484,8 @@ try {
                 style={{ width: wp("5.3%"), height: hp("2.45%") }}
               />
             }
-            item={TaskType}
-            onSelect={(item) => setTaskType(item)} // ✅ full object
+            item={taskType}
+            onSelect={(item) => setSelectedType(item)} // ✅ full object
           />
 
           {/* Manager */}
@@ -239,23 +498,41 @@ try {
                 style={{ width: wp("5.3%"), height: hp("2.55%") }}
               />
             }
-            item={Manager}
-            onSelect={(item) => setManager(item)} // ✅ full object
+            item={manager}
+            onSelect={(item) => setSelectedManager(item)} // ✅ full object
           />
 
           {/* Project */}
           <InputWithDropdown
-            title={"Project Name"}
-            placeholder={"Select Project"}
-            icon={
-              <Image
-                source={require("../../Asesst/Project3.png")}
-                style={{ width: wp("5.3%"), height: hp("2.98%") }}
-              />
-            }
-            item={Project}
-            onSelect={(item) => setProject(item)} // ✅ full object
-          />
+  title={"Project Name"}
+  placeholder={"Select Project"}
+  icon={
+    <Image
+      source={require("../../Asesst/Project3.png")}
+      style={{ width: wp("5.3%"), height: hp("2.98%") }}
+    />
+  }
+  item={project}
+  onSelect={(item) => {
+    console.warn("📌 Project selected:", item);
+    setSelectedProject(item);       // save project
+    GetResources(item);             // 🔥 fetch immediately
+  }} 
+/>
+
+          <Location  title={'Location'} placeholder={ 
+        selectedAddress
+        ? selectedAddress
+        : 'NO LOCATION SELECTED'
+      }
+       icon={<Image source={require('../../Asesst/Location.png')} style={{
+        // width:14, 
+        width:wp('3.5%'),
+        // height:20,
+        height:hp('2.5%'),
+
+        }} />}  
+        onPress={() => setMapModalVisible(true)}/>
 
           {/* Date Picker */}
           <View
@@ -383,17 +660,28 @@ try {
     </View> 
 {/* Resource */}
 <InputWithDropdown
-            title={"Resource Name"}
-            placeholder={"Select Resource"}
-            icon={
-              <Image
-                source={require("../../Asesst/task3.png")}
-                style={{ width: wp("5.3%"), height: hp("2.55%") }}
-              />
-            }
-            item={resources}
-            onSelect={(item) => setSelectedResource(item)} // ✅ full object
-          />
+  title="Resource Name"
+  placeholder={
+    loadingResources 
+      ? "Loading resources..." 
+      : resources.length === 0 
+        ? "No resources found"
+        : "Select Resource"
+  }
+  icon={
+    <Image
+      source={require("../../Asesst/task3.png")}
+      style={{ width: wp("5.3%"), height: hp("2.55%") }}
+    />
+  }
+  item={resources}
+  onSelect={(item) => {
+    console.warn("✅ Selected Resource:", item);
+    setSelectedResource(item);
+  }} 
+/>
+
+
 {/* <View style={{ marginTop: 15 }}>
   <View style={{ flexDirection: "row", alignItems: "center" }}>
     <Image
@@ -449,6 +737,36 @@ try {
               onChangeText={setDescription}
             />
           </View>
+          <Text style={{color:'black'}}>Upload Attachments</Text>
+              <View style={styles.uploadBox}>
+            <TouchableOpacity onPress={pickDocument}>
+              <Image
+                source={require('../../Asesst/Upload.png')}
+                style={styles.uploadIcon}
+              />
+            </TouchableOpacity>
+          
+            {attachments.length === 0 ? (
+              <Text style={styles.uploadText}>
+                          Upload documents / Attachments here
+                        </Text>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.attachmentScrollContainer}
+              >
+                {attachments.map((attachment, index) => (
+                  <View key={index} style={styles.attachmentContainer}>
+                    <Text style={styles.attachmentName}>{attachment.name}</Text>
+                    <TouchableOpacity onPress={() => removeAttachment(index)}>
+                      <AntDesign name="close" size={20} color="black" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+          </View>
         </View>
 
         {/* Save Button */}
@@ -477,7 +795,7 @@ try {
               colors={["#32546E", "#326E9C"]}
               start={{ x: 1, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={styles.closeButton1}
+              style={styles.closeButton6}
             >
               <TouchableOpacity
                 onPress={() => {
@@ -515,6 +833,21 @@ try {
           </View>
         </View>
       </Modal>
+       <Modal visible={mapModalVisible} animationType="slide">
+                            <View style={{ flex: 1 }}>
+                              <WebView
+                                originWhitelist={['*']}
+                                source={{ html: mapHTML }}
+                                onMessage={handleMapMessage}
+                                javaScriptEnabled
+                                style={{ flex: 1 }}
+                              />
+                              <TouchableOpacity style={styles.closeButton1} onPress={() => setMapModalVisible(false)}>
+                                <Text style={styles.closeText}>Close Map</Text>
+                              </TouchableOpacity>
+                            </View>
+                          </Modal>
+
     </View>
   );
 };
@@ -619,7 +952,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     fontFamily: 'Manrope',
   },
-  closeButton1: {
+  closeButton6: {
     flexDirection: 'row',
     backgroundColor: '#32546E',
     // width:140,
@@ -706,4 +1039,125 @@ selectedStyle: {
   paddingHorizontal: 10,
   margin: 2,
 },
+uploadBox: {
+    // width: '100%',
+    width: wp('80%'),
+    // height: 140,
+height: hp('18%'),
+    backgroundColor: '#F2F2F2',
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 30,
+    marginTop: 10,
+  },
+  uploadText: {
+    // fontSize: 16,
+    fontSize: hp('1.98%'),
+    marginTop: 10,
+    color: 'black',
+    fontWeight: '500',
+    textAlign: 'center',
+    marginBottom:33,
+    fontFamily: 'Manrope',
+  },
+  closeButton: {
+    flexDirection: 'row',
+    backgroundColor: '#32546E',
+    // width:120,
+    width: wp('30%'),
+    // height:40,
+    height: hp('5%'),
+    borderRadius: 10,
+    // paddingVertical: 10,
+    // paddingHorizontal: 30,
+    alignItems:'center',
+    justifyContent: 'center',
+  },
+  closeButton3: {
+    flexDirection: 'row',
+    backgroundColor: '#32546E',
+    // width:140,
+    width: wp('36%'),
+    // height:40,
+    height: hp('4.9%'),
+    borderRadius: 18,
+    // paddingVertical: 10,
+    // paddingHorizontal: 30,
+    alignItems:'center',
+    justifyContent: 'center',
+  },
+  closeButtonText: {
+    // fontSize: 16,
+    fontSize: hp('2%'),
+    color: '#fff',
+    fontWeight: '600',
+    marginRight: 5,
+    fontFamily: 'Manrope',
+  },
+  closeButtonText1: {
+
+    color: '#fff',
+    fontWeight: '700',
+    // marginRight: 5,
+    // fontSize:24,
+    fontSize: hp('2.98%'),
+    fontFamily: 'Manrope',
+    textAlign:'center'
+  },
+  uploadIcon:{
+    // width: 50,
+    weight: wp('5%'),
+    // height: 50,
+    height: hp('6.1%'),
+    borderRadius: 13,
+    resizeMode: 'contain',
+    backgroundColor: '#F2F2F2',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 10,
+    marginTop:30,
+  },
+  img:{
+    // width: 80,
+    width: wp('21.5%'),
+    // height: 80,
+    height: hp('9.9%'),
+    resizeMode: 'contain',
+    marginBottom: 30,
+  },
+   closeButton1: {
+    backgroundColor: '#32546E',
+    padding: 12,
+    alignItems: 'center',
+  },
+  closeText: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  attachmentScrollContainer: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  // paddingVertical: 5,
+},
+
+attachmentContainer: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  backgroundColor: 'white',
+  borderRadius: 5,
+  marginHorizontal: hp('1%'),
+  paddingHorizontal: hp('0.5%'),
+  paddingVertical: hp('0.5%'),
+},
+
+attachmentName: {
+  maxWidth: wp ('48%'),
+  color: '#333',
+  marginRight: 5,
+},
+icon: {
+    width: wp('4%'),
+    height: hp('2.2%'),
+  },
 })

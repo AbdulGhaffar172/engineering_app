@@ -9,22 +9,11 @@ const ClientComponent = ({ colors, image, title,ranktitle, subtitle, containerCo
       <View style={styles.innercontainer}>
         <LinearGradient colors={colors} style={styles.card}>
           
-       <Image
-  source={
-    image && typeof image === "string"
-      ? { uri: image }
-      : null
-  }
-  style={styles.img}
-  resizeMode="cover"
-/>
-
-
-
-
-
-
-          
+        <Image
+          source={  { uri: image }  }
+          style={styles.img}
+          resizeMode="cover"
+        />
         </LinearGradient>
 
         <View style={styles.textcontainer}>

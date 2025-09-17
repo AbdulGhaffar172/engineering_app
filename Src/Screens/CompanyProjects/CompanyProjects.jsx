@@ -1,172 +1,154 @@
-import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
-import React from 'react';
-import CustomHeader from '../../Components/CustomHeader';
+import { StyleSheet, Text, View, FlatList, ScrollView, ActivityIndicator } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import HeaderwTitle from '../../Components/HeaderwTitle';
 import ProjectList from '../../Components/ProjectList';
 import Plus from '../../Components/Plus';
-import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
-import HeaderwTitle from '../../Components/HeaderwTitle';
+import { heightPercentageToDP as hp, widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import APIS from '../../lib/API';
 
+const CompanyProjects = ({ route }) => {
+  const { slug, name } = route.params; // 👈 also get company name
+  const navigation = useNavigation();
 
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-const recentlyViewed = [
-  {
-    id: '1',
-    colors: ['#B8A1F5', '#E6DBFB', '#AE94F4'],
-    image: require('../../Asesst/yield.png'),
-    title: 'Inspection Welded',
-    subtitle: 'New Task',
-    containerColor: '#F8F3FF',
-  },
-  {
-    id: '2',
-    colors: ['#8EC7FC', '#D0E9FF', '#8EC7FC'],
-    image: require('../../Asesst/covers.png'),
-    title: 'Inspection Covers',
-    subtitle: 'Completed',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '3',
-    colors: ['#F8CC88', '#FFEED6', '#F8CC88'],
-    image: require('../../Asesst/LBR.png'),
-    title: 'Lab LBR',
-    subtitle: 'Cancel',
-    containerColor: '#FFF5E7',
-  },
-  {
-    id: '4',
-    colors: ['#FA8B9F', '#FFDDEB', '#FA8B9F'],
-    image: require('../../Asesst/cpu.png'),
-    title: 'Lab CPU (Concrete)',
-    subtitle: 'Pending',
-    containerColor: '#FFF3FC',
-  }
-];
+  const GetProjects = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(`${APIS.companies}/${slug}`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
 
-const allTasks = [
-  {
-    id: '3',
-    colors: ['#F8CC88', '#FFEED6', '#F8CC88'],
-    image: require('../../Asesst/LBR.png'),
-    title: 'Lab LBR',
-    subtitle: 'Cancel',
-    containerColor: '#FFF5E7',
-  },
-  {
-    id: '4',
-    colors: ['#FA8B9F', '#FFDDEB', '#FA8B9F'],
-    image: require('../../Asesst/cpu.png'),
-    title: 'Lab CPU (Concrete)',
-    subtitle: 'Pending',
-    containerColor: '#FFF3FC',
-  },
-  {
-    id: '5',
-    colors: ['#8EC7FC', '#D0E9FF', '#8EC7FC'],
-    image: require('../../Asesst/Permeability.png'),
-    title: 'Lab Permeability',
-    subtitle: 'In progress',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '6',
-    colors: ['#B8A1F5', '#E6DBFB', '#AE94F4'],
-    image: require('../../Asesst/yield.png'),
-    title: 'Inspection Welded',
-    subtitle: 'New Task',
-    containerColor: '#F8F3FF',
-  },
-  {
-    id: '7',
-    colors: ['#8EC7FC', '#D0E9FF', '#8EC7FC'],
-    image: require('../../Asesst/covers.png'),
-    title: 'Inspection Covers',
-    subtitle: 'Completed',
-    containerColor: '#F1F8FF',
-  },
-  {
-    id: '8',
-    colors: ['#F8CC88', '#FFEED6', '#F8CC88'],
-    image: require('../../Asesst/LBR.png'),
-    title: 'Lab LBR',
-    subtitle: 'Cancel',
-    containerColor: '#FFF5E7',
-  },
-  {
-    id: '9',
-    colors: ['#FA8B9F', '#FFDDEB', '#FA8B9F'],
-    image: require('../../Asesst/cpu.png'),
-    title: 'Lab CPU (Concrete)',
-    subtitle: 'Pending',
-    containerColor: '#FFF3FC',
-  },
-  {
-    id: '10',
-    colors: ['#8EC7FC', '#D0E9FF', '#8EC7FC'],
-    image: require('../../Asesst/Permeability.png'),
-    title: 'Lab Permeability',
-    subtitle: 'In progress',
-    containerColor: '#F1F8FF',
-  }
-];
+      const result = await response.json();
+      console.warn("✅ Companies:", result);
 
-const CompanyProjects = ({ navigation }) => {
+      if (result?.data?.projects) {
+        setProjects(Array.isArray(result.data.projects) ? result.data.projects : []);
+      } else {
+        setProjects([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching projects:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      GetProjects();
+    }, [slug])
+  );
+
+  // take first 2 projects as recently viewed
+  const recentlyViewed = projects.slice(0, 2);
+
+  // 🔄 Status-based config
+  const getProjectConfig = (item) => {
+    switch (item?.status?.toLowerCase()) {
+      case "new":
+        return {
+          subtitle: "New Project",
+          colors: ["#B8A1F5", "#E6DBFB", "#AE94F4"],
+          containerColor: "#F8F3FF",
+        };
+      case "completed":
+        return {
+          subtitle: "Completed",
+          colors: ["#8EC7FC", "#D0E9FF", "#8EC7FC"],
+          containerColor: "#F1F8FF",
+        };
+      case "cancel":
+        return {
+          subtitle: "Cancelled",
+          colors: ["#F8CC88", "#FFEED6", "#F8CC88"],
+          containerColor: "#FFF5E7",
+        };
+      case "pending":
+        return {
+          subtitle: "Pending",
+          colors: ["#FA8B9F", "#FFDDEB", "#FA8B9F"],
+          containerColor: "#FFF3FC",
+        };
+      default:
+        return {
+          subtitle: "Unknown",
+          colors: ["#CCCCCC", "#EEEEEE"],
+          containerColor: "#F5F5F5",
+        };
+    }
+  };
+
   return (
-    <View style={{ flex: 1,padding:20 }}>
-      <HeaderwTitle title="Deatrick Engineering Association" />
+    <View style={{ flex: 1, padding: 20 }}>
+      <HeaderwTitle title={name} />
+
       <View style={styles.container}>
         <View style={styles.textContainer}>
-          {/* <Text style={styles.text}>Tasks List</Text> */}
-          <Text style={styles.text1}>New Projects</Text>
-
-          <View style={{ }}>
-          <ScrollView style={{
-            // height:150,
-            height: hp('18.54%'),
-
-          }} showsVerticalScrollIndicator={false}>
-            {recentlyViewed.map((item) => (
-              <ProjectList
-              onPress={() => navigation.navigate('TaskDetails')}
-                key={item.id}
-                colors={item.colors}
-                image={item.image}
-                title={item.title}
-                subtitle={item.subtitle}
-                containerColor={item.containerColor}
-              />
-            ))}
+          {/* Recently Viewed */}
+          <Text style={styles.text1}>Recently Projects</Text>
+          {loading ? (
+            <ActivityIndicator size="small" color="#7B61FF" style={{ marginVertical: 20 }} />
+          ) : recentlyViewed.length === 0 ? (
+            <Text style={styles.noProjectsText}>{name} has no projects</Text>
+          ) : (
+            <ScrollView style={{ height: hp('18.54%') }} showsVerticalScrollIndicator={false}>
+              {recentlyViewed.map((item) => {
+                const { subtitle, colors, containerColor } = getProjectConfig(item);
+                return (
+                  <ProjectList
+                    onPress={() => navigation.navigate('ProjectDetails')}
+                    key={item.id}
+                    colors={colors}
+                    image={item.image_url || require('../../Asesst/LBR.png')}
+                    title={item.title}
+                    subtitle={subtitle}
+                    containerColor={containerColor}
+                  />
+                );
+              })}
             </ScrollView>
+          )}
 
-            <Text style={{fontSize: hp('1.5%'),
-              color: 'black', marginVertical: 10, fontFamily: 'Manrope', }}>All Projects</Text>
-            <View style={{
-              // height:290,
-              height: hp('43.54%'),
-              }}>
+          {/* All Projects */}
+          <Text style={styles.text1}>All Projects</Text>
+          {loading ? (
+            <ActivityIndicator size="large" color="#7B61FF" style={{ marginVertical: 20 }} />
+          ) : projects.length === 0 ? (
+            <Text style={styles.noProjectsText}>{name} has no projects</Text>
+          ) : (
             <FlatList
-              data={allTasks}
-              keyExtractor={(item) => item.id}
+              data={projects}
+              keyExtractor={(item) => item.id.toString()}
               showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => (
-                <ProjectList
-                onPress={() => navigation.navigate('TaskDetails')}
-                  key={item.id}
-                  colors={item.colors}
-                  image={item.image}
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  containerColor={item.containerColor}
-                />
-              )}
+              style={{ height: hp('43.54%') }}
+              renderItem={({ item }) => {
+                const { subtitle, colors, containerColor } = getProjectConfig(item);
+                return (
+                  <ProjectList
+                    onPress={() => navigation.navigate('ProjectDetails')}
+                    colors={colors}
+                    image={item.image_url || require('../../Asesst/covers.png')}
+                    title={item.title}
+                    subtitle={subtitle}
+                    containerColor={containerColor}
+                  />
+                );
+              }}
             />
-            </View>
-          </View>
+          )}
         </View>
+      </View>
 
-        {/* <View style={styles.pluscontainer}>
-          <Plus onPress={() => {navigation.navigate('CreateTask')}}/>
-        </View> */}
+      {/* Floating + button */}
+      <View style={styles.pluscontainer}>
+        <Plus onPress={() => { navigation.navigate('CreateTask') }} />
       </View>
     </View>
   );
@@ -221,5 +203,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 10,
     right: 15,
+  },
+   noProjectsText: {
+    fontSize: hp('1.8%'),
+    color: 'gray',
+    fontFamily: 'Manrope',
+    textAlign: 'center',
+    marginVertical: 10,
   },
 });

@@ -33,7 +33,16 @@ const ResourcesList = ({ colors, image, title, subtitle, containerColor, onEdit,
           <TouchableOpacity activeOpacity={0.7} onPress={onPress} style={[styles.container, { backgroundColor: containerColor }]}>
             <View style={styles.innercontainer}>
               <LinearGradient colors={colors} style={styles.card}>
-                <Image source={image} style={styles.img} />
+              <Image
+  source={
+    typeof image === "string"
+      ? { uri: image }
+      : null
+  }
+  style={styles.img}
+  resizeMode="cover"
+/>
+
               </LinearGradient>
               <View style={styles.textcontainer}>
                 <Text style={styles.text1}>{title}</Text>

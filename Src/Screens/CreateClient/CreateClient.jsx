@@ -7,7 +7,7 @@ import {
   Alert,
   Image,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import HeaderwTitle from "../../Components/HeaderwTitle";
 import Button from "../../Components/Button";
 import {
@@ -25,17 +25,50 @@ const CreateClient = ({ navigation }) => {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
-  const [project, setProject] = useState(null);
-  const [date, setDate] = useState("");
+  const [company, setCompany] = useState([]);
 
-  const Project = [
-    { label: "Wellfare System", value: "Wellfare System", id: 1 },
-    { label: "Engineering App", value: "Engineering App", id: 2 },
-  ];
+  const [loading, setLoading] = useState(false);
+  const [selectedcompany, setSelectedCompany] = useState(null);
+   const GetCompanies = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.fetchcompanies,{
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Pto:", result);
+
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setCompany(formatted);
+      } else {
+        setCompany([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetCompanies();
+  }, []);
+  
+
+
 
   const Clients = async () => {
   try {
-    if (!title.trim() || !phone.trim() || !email.trim() || !address.trim() || !date.trim()) {
+    if (!title.trim() || !phone.trim() || !email.trim() || !address.trim()) {
       return Alert.alert("Validation Error", "All fields are required");
     }
 
@@ -44,10 +77,9 @@ const CreateClient = ({ navigation }) => {
     formData.append("email", email);
     formData.append("phone", phone);
     formData.append("address", address);
-    formData.append("project_date", date);
-
+    formData.append("company_id", selectedcompany?.id)
     if (attachment) {
-      formData.append("image_url", {
+      formData.append("image", {
         uri: attachment.uri,
         type: "image/jpeg", // or "image/png" depending on file
         name: attachment.name || "profile.jpg",
@@ -55,12 +87,11 @@ const CreateClient = ({ navigation }) => {
     }
 
     // Debug without entries()
-    console.log("📤 Sending:", {
+    console.warn("📤 Sending:", {
       name: title,
       email,
       phone,
       address,
-      project_date: date,
       image: attachment?.uri,
     });
 
@@ -77,7 +108,7 @@ const CreateClient = ({ navigation }) => {
     console.warn("✅ API Response:", result);
 
     if (response.ok && result.success) {
-      Alert.alert("Success", result.message || "Client created");
+      // Alert.alert("Success", result.message || "Client created");
       navigation.goBack();
     } else {
       Alert.alert("Error", JSON.stringify(result.errors || result.message));
@@ -169,23 +200,18 @@ const CreateClient = ({ navigation }) => {
               onchange={(text) =>setEmail(text)}
               value={email}
             />
-            {/* <InputWithDropdown
-              title={"Project Name"}
-              placeholder={"Select Project"}
-              item={Project}
-              onSelect={(item) => setProject(item)} // ✅ full object
-            /> */}
+            
             <InvoiceInput
               title={"Location"}
               placeholder={"2250 Westlake Blvd, Austin, TX 78758"}
               onchange={(text) => setAddress(text)}
               value={address}
             />
-            <InvoiceInput
-              title={"Project Date"}
-              placeholder={"12/12/2025"}
-              onchange={(text) =>setDate(text)}
-              value={date}
+           <InputWithDropdown
+              title={"Company Name"}
+              placeholder={"Select Company"}
+              item={company}
+              onSelect={(item) => setSelectedCompany(item)} // ✅ full object
             />
             <Text style={{ color: "black" }}>Upload Profile</Text>
             <TouchableOpacity onPress={pickDocument} activeOpacity={0.8}>

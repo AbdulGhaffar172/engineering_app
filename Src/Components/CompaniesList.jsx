@@ -9,7 +9,11 @@ const CompaniesList = ({ colors, image, title, subtitle, containerColor, onPress
       <View style={styles.innercontainer}>
         <LinearGradient colors={colors} style={styles.card}>
           {/* <View style={{width:30, height:30, backgroundColor:'#FFFFFF'}}> */}
-            <Image source={image} style={styles.img} />
+            <Image
+                      source={  { uri: image }  }
+                      style={styles.img}
+                      resizeMode="cover"
+                    />
           {/* </View> */}
         </LinearGradient>
 

@@ -1,10 +1,17 @@
 import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native'
-import React from 'react'
+import React, { useEffect } from 'react'
 import HeaderwTitle from '../../Components/HeaderwTitle'
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import TopTabNavigation from '../../Navigations/TopTabNavigation/TopTabNavigation';
 import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
 const ProjectDetails = ({navigation}) => {
+ 
+  useEffect(() => {
+   console.log('Profile:', require('../../Asesst/Profile.png'));
+console.log('Date:', require('../../Asesst/date.png'));
+
+  }, [])
+
   return (
     <View style={{flex:1, padding:20}}>
       <HeaderwTitle title="Project Details" />

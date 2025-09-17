@@ -30,26 +30,14 @@ import InputWithDropdown from '../../Components/InputWithDropdown';
 import ResourcesList from '../../Components/ResourcesList'; // ✅ create or use your component
 import APIS from '../../lib/API';
 const { width } = Dimensions.get('window');
-
-const Company = [
-  { label: 'Deatrick Engineering Association', value: 'Deatrick Engineering Association', id:1 },
-  { label: 'Amazon', value: 'Amazon', id:2},
-  { label: 'Microsoft', value: 'Microsoft', id:3 },
-];
-
-const Client = [
-  { label: 'John', value: 'John', id:1 },
-  { label: 'Roger', value: 'Roger', id:2 },
-  { label: 'Ghaffar', value: 'Ghaffar', id:3 },
-];
-
 const CreateProject = ({ navigation }) => {
   const [title, setTitle] = useState('');
   const [number, setNumber] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [description, setDescription] = useState('');
-  const [clients, setClients] = useState(null);
+  const [clients, setClients] = useState([]);
+  const [selectedclient, setSelectedClient] = useState(null);
   const [companies, setCompanies] = useState([]);   // list
 const [selectedCompany, setSelectedCompany] = useState(null);
  const [professionalEntries, setProfessionalEntries] = useState([]);
@@ -140,6 +128,40 @@ const toggleResource = (id) => {
     GetCompanies();
   }, []);
 
+   const GetClients = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.dropdownclients,{
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Clients:", result);
+
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setClients(formatted);
+      } else {
+        setClients([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetClients();
+  }, []);
+
 
 const Projects = async () => {
   try {
@@ -157,16 +179,15 @@ const Projects = async () => {
 
     const formData = new FormData();
 
-    // 🔹 Basic fields
+    formData.append("code", number);
     formData.append("company_id", selectedCompany?.id ?? "");
-    formData.append("client_id", clients?.id ?? "");
-    formData.append("client_name", clients?.value ?? "");
+    formData.append("client_id", selectedclient?.id ?? "");
+    formData.append("client_name", selectedclient?.value ?? "");
     formData.append("email", email || "");
     formData.append("phone", phone || "");
     formData.append("title", title || "");
     formData.append("description", description || "");
     formData.append("address", selectedAddress || "");
-    formData.append("is_active", "1"); // ✅ Laravel expects "1"/"0"
 
     // 🔹 Resources
     if (selectedResources?.length) {
@@ -355,7 +376,7 @@ if (response.ok && result.data) {
 
   return (
     
-    <View style={{ flex: 1, padding: 20 }}>
+    <ScrollView style={{ flex: 1, padding: 20,}}>
       <HeaderwTitle title={'Create New Project'} />
       <View style={{ backgroundColor: 'white', marginVertical: 20, borderRadius: 20, padding: 20 }}>
         <InputwTitle
@@ -431,8 +452,8 @@ if (response.ok && result.data) {
                 style={{ width: wp("5.3%"), height: hp("2.48%") }}
               />
             }
-            item={Client}
-            onSelect={(item) => setClients(item)} // ✅ full object
+            item={clients}
+            onSelect={(item) => setSelectedClient(item)} // ✅ full object
           />
         {/* <InputwTitle
           title={"Client's Name"}
@@ -478,7 +499,7 @@ if (response.ok && result.data) {
         </View>
       </View>
       <View style={{ alignItems: 'center', 
-      // marginTop: 40,
+      marginBottom: 40,
       marginTop: hp('1%'),
 
        }}>
@@ -851,7 +872,7 @@ if (response.ok && result.data) {
                             </View>
                           </Modal>
 
-    </View>
+    </ScrollView>
   );
 };
 

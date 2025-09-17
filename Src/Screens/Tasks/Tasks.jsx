@@ -1,10 +1,9 @@
 import { StyleSheet, Text, View, FlatList, ScrollView, ActivityIndicator } from 'react-native';
 import React, { useState, useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import CustomHeader from '../../Components/CustomHeader';
 import ProjectList from '../../Components/ProjectList';
 import Plus from '../../Components/Plus';
-import { useNavigation } from '@react-navigation/native';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import APIS from '../../lib/API';
 
@@ -39,12 +38,49 @@ const Tasks = () => {
   };
 
   useFocusEffect(
-  useCallback(() => {
-    GetTasks();  // 🔄 fetch whenever screen is focused
-  }, [])
-);
+    useCallback(() => {
+      GetTasks();  // 🔄 fetch whenever screen is focused
+    }, [])
+  );
 
-  const recentlyViewed = tasks.slice(0, 2); // ✅ first 5 tasks
+  const recentlyViewed = tasks.slice(0, 2);
+
+  // 🔥 Dynamic subtitle + colors based on status
+  const getTaskConfig = (item) => {
+    switch (item.status) {
+      case 0:
+        return {
+          subtitle: "New Task",
+          colors: ["#B8A1F5", "#E6DBFB"],
+          containerColor: "#f8f3ff0",
+        };
+      case 1:
+        return {
+          subtitle: "Review",
+          colors: ["#F8CC88", "#FFE7BD"],
+          containerColor: "#FFF5E7",
+        };
+      case 2:
+        return {
+          subtitle: "Completed",
+          colors: ["#8EC7FC", "#D0E9FF"],
+          containerColor: "#F1F8FF",
+        };
+      case 3:
+        return {
+          subtitle: "Pending",
+          colors: ["#FA8B9F", "#FFD6DC"],
+          containerColor: "#FFF3FC",
+        };
+      default:
+        return {
+          subtitle: "Status Of Task Not Provided",
+          colors: ["#CCCCCC", "#EEEEEE"],
+          containerColor: "#F5F5F5",
+        };
+    }
+  };
+
 
   return (
     <View style={{
@@ -68,17 +104,20 @@ const Tasks = () => {
                 style={{ height: hp('18.54%') }}
                 showsVerticalScrollIndicator={false}
               >
-                {recentlyViewed.map((item) => (
-                  <ProjectList
-                    onPress={() => navigation.navigate('TaskDetails', { task: item })}
-                    key={item.id}
-                    colors={item.colors || ['#B8A1F5', '#E6DBFB']}
-                    image={item.image_url || require('../../Asesst/yield.png')}
-                    title={item.title}
-                    subtitle={item.description || "N/A"}
-                    containerColor={item.containerColor || "#F8F3FF"}
-                  />
-                ))}
+                {recentlyViewed.map((item) => {
+                  const { subtitle, colors, containerColor } = getTaskConfig(item);
+                  return (
+                    <ProjectList
+                      onPress={() => navigation.navigate('TaskDetails', { task: item })}
+                      key={item.id}
+                      colors={colors}
+                      image={item.image_url || require('../../Asesst/yield.png')}
+                      title={item.title}
+                      subtitle={subtitle}
+                      containerColor={containerColor}
+                    />
+                  );
+                })}
               </ScrollView>
             )}
 
@@ -104,24 +143,28 @@ const Tasks = () => {
                   data={tasks}
                   keyExtractor={(item) => item.id.toString()}
                   showsVerticalScrollIndicator={false}
-                  renderItem={({ item }) => (
-                    <ProjectList
-                      onPress={() => navigation.navigate('TaskDetails', { task: item })}
-                      colors={item.colors || ['#8EC7FC', '#D0E9FF']}
-                      image={item.image_url || require('../../Asesst/covers.png')}
-                      title={item.title}
-                      subtitle={item.description || "N/A"}
-                      containerColor={item.containerColor || "#F1F8FF"}
-                    />
-                  )}
+                  renderItem={({ item }) => {
+                    const { subtitle, colors, containerColor } = getTaskConfig(item);
+                    return (
+                      <ProjectList
+                        onPress={() => navigation.navigate('TaskDetails', { task: item })}
+                        colors={colors}
+                        image={item.image_url || require('../../Asesst/covers.png')}
+                        title={item.title}
+                        subtitle={subtitle}
+                        containerColor={containerColor}
+                      />
+                    );
+                  }}
                 />
               </ScrollView>
             )}
           </View>
         </View>
-         <View style={styles.pluscontainer}>
-        <Plus onPress={() => navigation.navigate('CreateTask')} />
-      </View>
+
+        <View style={styles.pluscontainer}>
+          <Plus onPress={() => navigation.navigate('CreateTask')} />
+        </View>
       </View>
     </View>
   );

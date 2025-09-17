@@ -66,7 +66,7 @@ const StackNavigation = () => {
   return (
      <NavigationContainer>
           <Stack.Navigator screenOptions={{headerShown: false}} 
-          // initialRouteName='UserProctorGraphReport'
+          initialRouteName='SplashScreen'
            >
            <Stack.Screen name="SplashScreen" component={SplashScreen} />
            <Stack.Screen name="LoginScreen" component={LoginScreen} />

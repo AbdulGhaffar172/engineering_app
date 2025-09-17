@@ -1,10 +1,9 @@
 import { StyleSheet, Text, View, FlatList, ScrollView, ActivityIndicator } from 'react-native';
 import React, { useState, useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import CustomHeader from '../../Components/CustomHeader';
 import ProjectList from '../../Components/ProjectList';
 import Plus from '../../Components/Plus';
-import { useNavigation } from '@react-navigation/native';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import APIS from '../../lib/API';
 
@@ -27,7 +26,7 @@ const Projects = () => {
       console.warn("✅ API Response:", result);
 
       if (result?.data) {
-        setProjects(result.data); 
+        setProjects(result.data);
       } else {
         setProjects([]);
       }
@@ -38,13 +37,49 @@ const Projects = () => {
     }
   };
 
-useFocusEffect(
-  useCallback(() => {
-    GetProjects();  // 🔄 fetch whenever screen is focused
-  }, [])
-);
+  useFocusEffect(
+    useCallback(() => {
+      GetProjects(); // 🔄 fetch whenever screen is focused
+    }, [])
+  );
 
-  const recentlyViewed = projects.slice(0, 2); // ✅ only 5 items
+  const recentlyViewed = projects.slice(0, 2); // ✅ only 2 items
+
+  // 🔄 Status-based config (string based)
+  const getProjectConfig = (item) => {
+    switch (item?.status?.toLowerCase()) {
+      case "new":
+        return {
+          subtitle: "New Project",
+          colors: ["#9B5DE5", "#6A4C93"], // Purple gradient
+          containerColor: "#F8F3FF",
+        };
+      case "review":
+        return {
+          subtitle: "Review",
+          colors: ["#F8CC88", "#F6A35C"], // Orange gradient
+          containerColor: "#FFF5E7",
+        };
+      case "completed":
+        return {
+          subtitle: "Completed",
+          colors: ["#4FACFE", "#00F2FE"], // Blue gradient
+          containerColor: "#F1F8FF",
+        };
+      case "pending":
+        return {
+          subtitle: "Pending",
+          colors: ["#FA8B9F", "#FFF3FC"], // Pink gradient
+          containerColor: "#FFF3FC",
+        };
+      default:
+        return {
+          subtitle: "Status is Not Provided",
+          colors: ["#CCCCCC", "#EEEEEE"], // Grey fallback
+          containerColor: "#F5F5F5",
+        };
+    }
+  };
 
   return (
     <View style={{
@@ -64,22 +99,24 @@ useFocusEffect(
             {loading ? (
               <ActivityIndicator size="small" color="#7B61FF" style={{ marginVertical: 20 }} />
             ) : (
-              <ScrollView
+              <View
                 style={{ height: hp('18.54%') }}
-                showsVerticalScrollIndicator={false}
               >
-                {recentlyViewed.map((item) => (
-                  <ProjectList
-                    onPress={() => navigation.navigate('ProjectDetails', { project: item })}
-                    key={item.id}
-                    colors={item.colors || ['#B8A1F5', '#E6DBFB']} 
-                    image={item.image_url || require('../../Asesst/LBR.png')}
-                    title={item.title}
-                    subtitle={item.description || "N/A"}
-                    containerColor={item.containerColor || "#F8F3FF"}
-                  />
-                ))}
-              </ScrollView>
+                {recentlyViewed.map((item) => {
+                  const { subtitle, colors, containerColor } = getProjectConfig(item);
+                  return (
+                    <ProjectList
+                      onPress={() => {navigation.navigate('ProjectDetails')}}
+                      key={item.id}
+                      colors={colors}
+                      image={item.image_url || require('../../Asesst/LBR.png')}
+                      title={item.title}
+                      subtitle={subtitle}
+                      containerColor={containerColor}
+                    />
+                  );
+                })}
+              </View>
             )}
 
             {/* All Projects */}
@@ -96,26 +133,25 @@ useFocusEffect(
             {loading ? (
               <ActivityIndicator size="large" color="#7B61FF" style={{ marginVertical: 20 }} />
             ) : (
-              <ScrollView
-                style={{ height: hp('37%') }}
-                showsVerticalScrollIndicator={false}
-              >
                 <FlatList
                   data={projects}
+                  style={{ height: hp('37%') }}
                   keyExtractor={(item) => item.id.toString()}
                   showsVerticalScrollIndicator={false}
-                  renderItem={({ item }) => (
-                    <ProjectList
-                      onPress={() => navigation.navigate('ProjectDetails', { project: item })}
-                      colors={item.colors || ['#8EC7FC', '#D0E9FF']}
-                      image={item.image_url || require('../../Asesst/covers.png')}
-                      title={item.title}
-                      subtitle={item.description || "N/A"}
-                      containerColor={item.containerColor || "#F1F8FF"}
-                    />
-                  )}
+                  renderItem={({ item }) => {
+                    const { subtitle, colors, containerColor } = getProjectConfig(item);
+                    return (
+                      <ProjectList
+                        onPress={() => {navigation.navigate('ProjectDetails')}}
+                        colors={colors}
+                        image={item.image_url || require('../../Asesst/covers.png')}
+                        title={item.title}
+                        subtitle={subtitle}
+                        containerColor={containerColor}
+                      />
+                    );
+                  }}
                 />
-              </ScrollView>
             )}
           </View>
         </View>

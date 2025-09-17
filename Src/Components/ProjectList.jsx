@@ -58,7 +58,8 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   textcontainer: {
-    marginLeft: 20,
+    marginLeft: 15,
+    width: wp('63%')
   },
   text1: {
     // fontSize: 14,

@@ -23,31 +23,120 @@ const AddNewResource = ({ navigation, route }) => {
 
   const [attachment, setAttachment] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
-  const [role, setRole] = useState(null);
-  const [pto, setPto] = useState(null);
-  const [designation, setDesignation] = useState(null);
+  const [role, setRole] = useState([]);
+  const [pto, setPto] = useState([]);
+  const [designation, setDesignation] = useState([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
+    const [loading, setLoading] = useState(false)
+     const [selectedrole, setSelectedRole] = useState(null);
+   const GetRoles = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.role,{
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Role:", result);
 
-  // dropdown options
-  const Role = [
-    { label: "Manager", value: "Manager", id: 1 },
-    { label: "Resource", value: "Resource", id: 2 },
-  ];
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setRole(formatted);
+      } else {
+        setRole([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const Pto = [
-    { label: "General", value: "General", id: 1 },
-    { label: "Non Pto", value: "Non Pto", id: 2 },
-    { label: "Pto 3 year", value: "Pto 3 year", id: 3 },
-    { label: "Pto 5 year", value: "Pto 5 year", id: 4 },
-  ];
+  useEffect(() => {
+    GetRoles();
+  }, []);
+  const [selectedpto, setSelectedPTO] = useState(null);
+   const GetPto = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.pto,{
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Pto:", result);
 
-  const Designation = [
-    { label: "Field Tech", value: "Field Tech", id: 1 },
-    { label: "Lab Tech", value: "Lab Tech", id: 2 },
-  ];
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setPto(formatted);
+      } else {
+        setPto([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetPto();
+  }, []);
+
+
+  const [selectedDesignation , setSelectedDesignation] = useState(null);
+   const GetDesignation = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(APIS.designations,{
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${global.UserToken}`,
+          Accept: "application/json",
+        },
+      });
+      const result = await response.json();
+      console.warn("✅ API Response Designation:", result);
+
+      if (result) {
+        // Convert { "2": "test" } → [{ id: "2", label: "test" }]
+        const formatted = Object.entries(result).map(([id, label]) => ({
+          id,
+          label,
+        }));
+        setDesignation(formatted);
+      } else {
+        setDesignation([]);
+      }
+    } catch (error) {
+      console.warn("❌ Error fetching services:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetDesignation();
+  }, []);
+
+
 
   // prefill on edit
   useEffect(() => {
@@ -57,12 +146,12 @@ const AddNewResource = ({ navigation, route }) => {
       setPhone(editResource.phone || "Not Provided");
       setDate(editResource.extra_attributes?.joined_date || "Not Provided");
 
-      setRole(
+      setSelectedRole(
         editResource.extra_attributes?.role
           ? { label: editResource.extra_attributes.role, value: editResource.extra_attributes.role }
           : null
       );
-      setPto(
+      setSelectedPTO(
         editResource.extra_attributes?.pto
           ? { label: editResource.extra_attributes.pto, value: editResource.extra_attributes.pto }
           : null
@@ -83,29 +172,31 @@ const AddNewResource = ({ navigation, route }) => {
   if (!name.trim()) return Alert.alert("Validation Error", "Please enter resource name");
   if (!phone.trim()) return Alert.alert("Validation Error", "Please enter phone number");
   if (!email.trim()) return Alert.alert("Validation Error", "Please enter email");
-  if (!role) return Alert.alert("Validation Error", "Please select role");
-  if (!pto) return Alert.alert("Validation Error", "Please select PTO");
-  if (!designation) return Alert.alert("Validation Error", "Please select designation");
+  if (!selectedrole) return Alert.alert("Validation Error", "Please select role");
+  if (!selectedpto) return Alert.alert("Validation Error", "Please select PTO");
+  if (!selectedDesignation) return Alert.alert("Validation Error", "Please select designation");
   if (!date.trim()) return Alert.alert("Validation Error", "Please enter the joining date");
 
   try {
-    const payload = {
-      company_id: 1,
-      password: "secret123",
-      name: name === "Not Provided" ? "" : name,
-      email: email === "Not Provided" ? "" : email,
-      phone: phone === "Not Provided" ? "" : phone,
-      address: "H# 329, Railway Scheme 1-A, Chaklala, Rawalpindi",
-      type: "admin",
-      is_active: true,
-      extra_attributes: {
-        pto: pto?.value || "",
-        role: role?.value || "",
-        designation: designation?.value || "",
-        joined_date: date === "Not Provided" ? "" : date,
-      },
-      image_url: attachment ? attachment.uri : null,
-    };
+    // ✅ Create FormData instead of JSON
+    const formData = new FormData();
+    formData.append("name", name === "Not Provided" ? "" : name);
+    formData.append("email", email === "Not Provided" ? "" : email);
+    formData.append("phone", phone === "Not Provided" ? "" : phone);
+
+    formData.append("extra_attributes[pto]", selectedpto?.id || "");
+    formData.append("extra_attributes[role]", selectedrole?.id || "");
+    formData.append("extra_attributes[designation]", selectedDesignation?.id || "");
+    formData.append("extra_attributes[joined_date]", date === "Not Provided" ? "" : date);
+
+    // ✅ attach image if exists
+    if (attachment?.uri) {
+      formData.append("image_url", {
+        uri: attachment.uri,
+        type: "image/jpeg", // or detect type dynamically
+        name: attachment.name || "profile.jpg",
+      });
+    }
 
     const url = editResource 
       ? `${APIS.resources}/${editResource.slug}` 
@@ -113,16 +204,15 @@ const AddNewResource = ({ navigation, route }) => {
 
     const method = editResource ? "PUT" : "POST";
 
-    console.log("📤 Sending payload:", payload);
+    console.log("📤 Sending FormData:", formData);
 
     const response = await fetch(url, {
       method,
       headers: {
         Authorization: `Bearer ${global.UserToken}`,
-        "Content-Type": "application/json",
-        Accept: "application/json", // make sure backend returns JSON
+        Accept: "application/json",
       },
-      body: JSON.stringify(payload),
+      body: formData,
     });
 
     const text = await response.text();
@@ -200,8 +290,8 @@ const AddNewResource = ({ navigation, route }) => {
       ? role?.label || "Not Provided"
       : "Select Role"
   }
-  item={Role}
-  onSelect={setRole}
+  item={role}
+  onSelect={setSelectedRole}
 />
 
 <InputWithDropdown
@@ -212,8 +302,8 @@ const AddNewResource = ({ navigation, route }) => {
       ? pto?.label || "Not Provided"
       : "Select PTO"
   }
-  item={Pto}
-  onSelect={setPto}
+  item={pto}
+  onSelect={setSelectedPTO}
 />
 
 <InputWithDropdown
@@ -224,8 +314,8 @@ const AddNewResource = ({ navigation, route }) => {
       ? designation?.label || "Not Provided"
       : "Select Designation"
   }
-  item={Designation}
-  onSelect={setDesignation}
+  item={designation}
+  onSelect={setSelectedDesignation}
 />
 
 

@@ -31,7 +31,7 @@ const Companies = ({ navigation }) => {
       });
 
       const result = await response.json();
-      console.warn("✅ API Response:", result);
+      console.warn("✅ Companies:", result);
 
       if (result?.data) {
         setCompanies(result.data); 
@@ -83,12 +83,12 @@ const Companies = ({ navigation }) => {
               showsVerticalScrollIndicator={false}
               renderItem={({ item }) => (
                 <CompaniesList
-                  onPress={() => navigation.navigate('CompanyProjects')}
+                  onPress={() => {navigation.navigate('CompanyProjects',{ slug: item.slug, name:item.name})}}
                   colors={item.colors || ['#B8A1F5', '#AE94F4']} 
-                  image={item.image_url || require('../../Asesst/resource1.png')} 
+                  image={item.logo} 
                   title={item.name || item.title} 
                   subtitle={item.registration_no || "N/A"}
-                  Projectcount={item.projectcount || '0'}
+                  Projectcount={item.project_count || '0'}
                   containerColor={item.containerColor || '#F8F3FF'}
                 />
               )}

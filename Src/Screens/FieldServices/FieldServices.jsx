@@ -17,6 +17,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+import APIS from "../../lib/API";
 
 const local_data = [
   { id: 1, label: 'Chief Engineer' },
@@ -35,7 +36,7 @@ const FieldServices = ({ onChangeEntries }) => {
   const GetServices = async () => {
     try {
       setLoading(true);
-      const response = await fetch(APIS.servicesData, {
+      const response = await fetch(APIS.fieldservices, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${global.UserToken}`,

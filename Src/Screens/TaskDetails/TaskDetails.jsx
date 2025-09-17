@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, Image, TouchableOpacity, ScrollView, TextInput, Modal, Alert, Platform } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -10,7 +10,11 @@ import {widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-nativ
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 import { WebView } from 'react-native-webview';
 
-const TaskDetails = () => {
+const TaskDetails = ({route}) => {
+  const {task} = route.params;
+  useEffect(()=>{
+    console.warn('Tasks', task);
+  })
   const [chatModalVisible, setChatModalVisible] = useState(false);
 
       const [selectedAddress, setSelectedAddress] = useState('');
@@ -206,7 +210,7 @@ const pickDocument = async () => {
           <View style={styles.innercontainer}>
             <View style={styles.datecontainer}>
               <MaterialCommunityIcons name="calendar-month-outline" size={12} color="black" />
-              <Text style={styles.datetext}>Due: 02/02/2025</Text>
+              <Text style={styles.datetext}>Due:{task.assigned_date || "Not provided"}</Text>
             </View>
             <TouchableOpacity style={styles.commentsconatiner} onPress={() => setChatModalVisible(true)}>
               <Ionicons name="chatbox-ellipses-outline" size={12} color="white" />
@@ -215,8 +219,8 @@ const pickDocument = async () => {
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={styles.title}>Inspection Welded</Text>
-            <Image source={require('../../Asesst/boy.png')} style={styles.img} />
+            <Text style={styles.title}>{task.title || "Not provided"}</Text>
+            <Image source={{uri:task.resource.image_url || "Not provided"}} style={styles.img} />
           </View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10, alignItems: 'center' }}>
@@ -228,26 +232,47 @@ const pickDocument = async () => {
 
           <Text style={styles.description}>Description</Text>
           <Text style={styles.descriptiontext}>
-            The process of examining welded joints to ensure they meet quality and safety standards.
+          {task.description || "Not provided"}
           </Text>
 
           <View style={styles.titlecontainer}>
             <Text style={styles.title}>Task Manager</Text>
             <View style={styles.imgcontainer}>
-              <Image source={require('../../Asesst/boy.png')} style={styles.img} />
-              <Text style={styles.nametext}>Hinata Louvie</Text>
+             <Image
+  source={
+    task?.manager?.image_url
+      ? { uri: task.manager.image_url }
+      : require("../../Asesst/boy.png") 
+  }
+  style={styles.img}
+/>
+              <Text style={styles.nametext}>{task?.manager?.name || "Not provided"}</Text>
             </View>
           </View>
 
           <View style={styles.locationcontainer}>
             <Text style={styles.location}>Location</Text>
             <View style={styles.rightcontainer}>
-              <Text style={styles.addresstext}>{
-                       selectedAddress ? selectedAddress : 'No Address Found yet'}</Text>
-              <TouchableOpacity style={styles.button} onPress={() => setMapModalVisible(true)}>
-                <Text style={styles.buttontext}>Open map</Text>
-              </TouchableOpacity>
-            </View>
+  <View>
+    {selectedAddress ? (
+      <>
+        <Text style={styles.addresstext}>{selectedAddress}</Text>
+        <Text style={[styles.addresstext, { color: 'gray', fontSize: 12 }]}>
+          (Original: {task.project.address || "Not provided"})
+        </Text>
+      </>
+    ) : (
+      <Text style={styles.addresstext}>{task.project.address || "Not provided"}</Text>
+    )}
+  </View>
+
+  <TouchableOpacity
+    style={styles.button}
+    onPress={() => setMapModalVisible(true)}
+  >
+    <Text style={styles.buttontext}>Open map</Text>
+  </TouchableOpacity>
+</View>
           </View>
         </View>
 
@@ -293,16 +318,68 @@ const pickDocument = async () => {
       <Feather name="plus" size={16} color="black" />
     </TouchableOpacity>
   </View>
-
-  {attachments.length > 0 ? (
+{task.documents && task.documents.length > 0 ? (
   <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-    {attachments.map((item, index) => (
-      <View key={index} style={[styles.attachmentcontainer, { marginRight: 10 }]}>
+    {task.documents.map((doc, index) => {
+      // Use name if available, otherwise extract from URL
+      const fileName = doc.name
+        ? doc.name
+        : doc.url
+        ? doc.url.split("/").pop()
+        : "Unknown File";
+
+      return (
+        <View key={doc.id || index} style={[styles.attachmentcontainer, { marginRight: 10 }]}>
+          <View style={styles.leftconatiner}>
+            <Image
+              source={
+                fileName.toLowerCase().endsWith(".pdf")
+                  ? require("../../Asesst/pdf.png")
+                  : require("../../Asesst/Report2.png")
+              }
+              style={styles.pdfimage}
+            />
+            <View>
+              <Text style={styles.pdfname} numberOfLines={1} ellipsizeMode="tail">
+                {fileName || "Not provided"}
+              </Text>
+              <Text style={styles.pdfdate}>
+                Added {doc.date || new Date().toLocaleDateString()}
+              </Text>
+            </View>
+          </View>
+          <Entypo name="dots-three-vertical" size={19} color="black" />
+        </View>
+      );
+    })}
+    {/* Also show locally added attachments */}
+    {attachments.map((doc, index) => (
+      <View key={`local-${index}`} style={[styles.attachmentcontainer, { marginRight: 10 }]}>
         <View style={styles.leftconatiner}>
-          <Image source={item.icon} style={styles.pdfimage} />
+          <Image source={doc.icon} style={styles.pdfimage} />
           <View>
-            <Text style={styles.pdfname} numberOfLines={1} ellipsizeMode="tail">{item.name}</Text>
-            <Text style={styles.pdfdate}>{item.date}</Text>
+            <Text style={styles.pdfname} numberOfLines={1} ellipsizeMode="tail">
+              {doc.name || "Not provided"}
+            </Text>
+            <Text style={styles.pdfdate}>{doc.date || "Not provided"}</Text>
+          </View>
+        </View>
+        <Entypo name="dots-three-vertical" size={19} color="black" />
+      </View>
+    ))}
+  </ScrollView>
+) : attachments.length > 0 ? (
+  // Only local attachments if no backend docs
+  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    {attachments.map((doc, index) => (
+      <View key={`local-${index}`} style={[styles.attachmentcontainer, { marginRight: 10 }]}>
+        <View style={styles.leftconatiner}>
+          <Image source={doc.icon} style={styles.pdfimage} />
+          <View>
+            <Text style={styles.pdfname} numberOfLines={1} ellipsizeMode="tail">
+              {doc.name || "Not provided"}
+            </Text>
+            <Text style={styles.pdfdate}>{doc.date || "Not provided"}</Text>
           </View>
         </View>
         <Entypo name="dots-three-vertical" size={19} color="black" />
@@ -310,7 +387,9 @@ const pickDocument = async () => {
     ))}
   </ScrollView>
 ) : (
-  <Text style={{ color: 'gray', marginTop: 10, textAlign: 'center' }}>No attachments yet</Text>
+  <Text style={{ color: "gray", marginTop: 10, textAlign: "center" }}>
+    No attachments yet
+  </Text>
 )}
 
 </View>

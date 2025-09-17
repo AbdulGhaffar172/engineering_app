@@ -76,7 +76,7 @@ useFocusEffect(
                   colors={["#B8A1F5", "#AE94F4"]}
                   image={item.image_url}
                   title={item.name}
-                  ranktitle={item.extra_attributes?.designation || "N/A"}
+                  ranktitle={item.company || "N/A"}
                   subtitle={item.address}
                   containerColor={"#F8F3FF"}
                 />
